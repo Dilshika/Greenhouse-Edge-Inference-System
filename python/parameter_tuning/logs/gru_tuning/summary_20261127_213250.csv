@@ -9,3 +9,6 @@ first_edition,outer_06,inner_01,SUCCESS,2026-11-28 04:55:16,2026-11-28 05:34:06
 first_edition,outer_06,inner_02,SUCCESS,2026-11-28 05:34:06,2026-11-28 06:37:12
 first_edition,outer_06,inner_03,SUCCESS,2026-11-28 06:37:12,2026-11-28 08:09:32
 second_edition,outer_01,inner_01,SUCCESS,2026-11-28 08:09:32,2026-11-28 08:56:50
+second_edition,outer_01,inner_02,SUCCESS,2026-11-28 08:56:50,2026-11-28 10:16:54
+second_edition,outer_01,inner_03,SUCCESS,2026-11-28 10:16:54,2026-11-28 12:05:17
+second_edition,outer_02,inner_01,SUCCESS,2026-11-28 12:05:17,2026-11-28 13:03:42
