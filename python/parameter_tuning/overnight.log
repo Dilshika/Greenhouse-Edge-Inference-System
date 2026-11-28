@@ -81,3 +81,119 @@ SUCCESS: second_edition_outer_02_inner_01
 [14] Running: second_edition_outer_02_inner_02
 Started: 2026-11-28 13:03:42
 ==========================================
+./tune.sh: line 22:  7118 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_02_inner_02
+Check log: logs/gru_tuning/second_edition_outer_02_inner_02.log
+
+==========================================
+[15] Running: second_edition_outer_02_inner_03
+Started: 2026-11-28 14:42:21
+==========================================
+./tune.sh: line 22: 16074 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_02_inner_03
+Check log: logs/gru_tuning/second_edition_outer_02_inner_03.log
+
+==========================================
+[16] Running: second_edition_outer_03_inner_01
+Started: 2026-11-28 14:42:59
+==========================================
+./tune.sh: line 22: 16348 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_03_inner_01
+Check log: logs/gru_tuning/second_edition_outer_03_inner_01.log
+
+==========================================
+[17] Running: second_edition_outer_03_inner_02
+Started: 2026-11-28 14:43:12
+==========================================
+./tune.sh: line 22: 16609 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_03_inner_02
+Check log: logs/gru_tuning/second_edition_outer_03_inner_02.log
+
+==========================================
+[18] Running: second_edition_outer_03_inner_03
+Started: 2026-11-28 14:43:20
+==========================================
+./tune.sh: line 22: 16870 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_03_inner_03
+Check log: logs/gru_tuning/second_edition_outer_03_inner_03.log
+
+==========================================
+[19] Running: second_edition_outer_04_inner_01
+Started: 2026-11-28 14:43:35
+==========================================
+./tune.sh: line 22: 17140 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_04_inner_01
+Check log: logs/gru_tuning/second_edition_outer_04_inner_01.log
+
+==========================================
+[20] Running: second_edition_outer_04_inner_02
+Started: 2026-11-28 14:43:44
+==========================================
+./tune.sh: line 22: 17395 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_04_inner_02
+Check log: logs/gru_tuning/second_edition_outer_04_inner_02.log
+
+==========================================
+[21] Running: second_edition_outer_04_inner_03
+Started: 2026-11-28 14:44:20
+==========================================
+./tune.sh: line 22: 17702 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_04_inner_03
+Check log: logs/gru_tuning/second_edition_outer_04_inner_03.log
+
+==========================================
+[22] Running: second_edition_outer_05_inner_01
+Started: 2026-11-28 14:44:29
+==========================================
+./tune.sh: line 22: 17974 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_05_inner_01
+Check log: logs/gru_tuning/second_edition_outer_05_inner_01.log
+
+==========================================
+[23] Running: second_edition_outer_05_inner_02
+Started: 2026-11-28 14:44:38
+==========================================
+./tune.sh: line 22: 18239 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_05_inner_02
+Check log: logs/gru_tuning/second_edition_outer_05_inner_02.log
+
+==========================================
+[24] Running: second_edition_outer_05_inner_03
+Started: 2026-11-28 14:44:47
+==========================================
+./tune.sh: line 22: 18499 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_05_inner_03
+Check log: logs/gru_tuning/second_edition_outer_05_inner_03.log
+
+==========================================
+[25] Running: second_edition_outer_06_inner_01
+Started: 2026-11-28 14:44:53
+==========================================
+./tune.sh: line 22: 18747 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_06_inner_01
+Check log: logs/gru_tuning/second_edition_outer_06_inner_01.log
+
+==========================================
+[26] Running: second_edition_outer_06_inner_02
+Started: 2026-11-28 14:45:01
+==========================================
+./tune.sh: line 22: 18998 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_06_inner_02
+Check log: logs/gru_tuning/second_edition_outer_06_inner_02.log
+
+==========================================
+[27] Running: second_edition_outer_06_inner_03
+Started: 2026-11-28 14:45:08
+==========================================
+./tune.sh: line 22: 19258 Terminated: 15          python -u "$SCRIPT" --dataset "$dataset" --outer "$outer" --inner "$inner" > "$log_file" 2>&1
+FAILED: second_edition_outer_06_inner_03
+Check log: logs/gru_tuning/second_edition_outer_06_inner_03.log
+
+==========================================
+GRU TUNING COMPLETED
+==========================================
+Total experiments : 27
+Successful        : 13
+Failed            : 14
+Summary file      : logs/gru_tuning/summary_20261127_213250.csv
+==========================================
