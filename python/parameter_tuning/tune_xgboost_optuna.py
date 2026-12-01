@@ -18,6 +18,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import optuna
+import argparse
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.preprocessing import MinMaxScaler
 from xgboost import XGBRegressor
@@ -31,7 +32,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 DATA_ROOT = PROJECT_ROOT / "data"
 RESULTS_ROOT = PROJECT_ROOT / "results"
-TUNING_ROOT = PROJECT_ROOT / "optuna_results"
+TUNING_ROOT = PROJECT_ROOT / "parameter_tuning/optuna_results"
 
 DATASET = "first_edition"
 OUTER_SPLIT = "outer_01"
@@ -43,9 +44,9 @@ INTERVAL_MINUTES = 5
 
 # Change these to the exact column names in your CSV files
 FEATURE_COLUMNS = [
-    "temperature",
-    "humidity",
-    "co2",
+    "Temperature",
+    "Humidity",
+    "CO2",
 ]
 
 TARGET_COLUMNS = FEATURE_COLUMNS
@@ -58,22 +59,22 @@ RANDOM_SEED = 42
 # 2. DATA LOADING AND WINDOW CREATION
 # ============================================================
 
-def load_data():
+def load_data(dataset, outer_split, inner_split):
     fit_path = (
         DATA_ROOT
-        / DATASET
+        / dataset
         / "rotating_splits"
-        / OUTER_SPLIT
-        / INNER_SPLIT
+        / outer_split
+        / inner_split
         / "fit.csv"
     )
 
     validation_path = (
         DATA_ROOT
-        / DATASET
+        / dataset
         / "rotating_splits"
-        / OUTER_SPLIT
-        / INNER_SPLIT
+        / outer_split
+        / inner_split
         / "validation.csv"
     )
 
@@ -105,14 +106,21 @@ def create_windows(df, lookback, horizon):
     y = []
 
     for i in range(lookback, len(df) - horizon + 1):
-        X.append(values[i - lookback:i].flatten())
-        y.append(values[i + horizon - 1])
+        x_window = values[i - lookback:i]
+        y_target = values[i + horizon - 1]
+    
+        if np.isnan(x_window).any() or np.isnan(y_target).any():
+            continue
+    
+        X.append(x_window)
+        y.append(y_target)
+    
+    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
+    
 
-    return np.array(X), np.array(y)
 
-
-def prepare_data():
-    fit_df, validation_df = load_data()
+def prepare_data(dataset, outer_split, inner_split):
+    fit_df, validation_df = load_data(dataset, outer_split, inner_split)
 
     scaler = MinMaxScaler()
 
@@ -147,14 +155,14 @@ def prepare_data():
 # 3. OPTUNA OBJECTIVE
 # ============================================================
 
-def objective(trial):
+def objective(trial,dataset, outer_split, inner_split):
     (
         X_train,
         y_train,
         X_validation,
         y_validation,
         scaler,
-    ) = prepare_data()
+    ) = prepare_data(dataset, outer_split, inner_split)
 
     params = {
         "n_estimators": trial.suggest_int(
@@ -243,14 +251,14 @@ def objective(trial):
 # 4. TRAIN BEST XGBOOST MODELS
 # ============================================================
 
-def train_best_models(best_params):
+def train_best_models(best_params,dataset, outer_split, inner_split):
     (
         X_train,
         y_train,
         X_validation,
         y_validation,
         scaler,
-    ) = prepare_data()
+    ) = prepare_data(dataset, outer_split, inner_split)
 
     models = {}
     validation_metrics = {}
@@ -301,12 +309,15 @@ def save_best_models(
     models,
     validation_metrics,
     scaler,
+    dataset, 
+    outer_split, 
+    inner_split
 ):
     output_dir = (
         RESULTS_ROOT
-        / DATASET
-        / OUTER_SPLIT
-        / INNER_SPLIT
+        / dataset
+        / outer_split
+        / inner_split
         / "xgboost_optuna_tuned"
     )
 
@@ -339,9 +350,33 @@ def save_best_models(
 # ============================================================
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Run Optuna for one XgBoost inner split."
+    )
+    parser.add_argument(
+        "--dataset",
+        default=DATASET,
+        choices=["first_edition", "second_edition"],
+        help="Dataset edition to tune (default: first_edition)",
+    )
+    parser.add_argument(
+        "--outer",
+        default=OUTER_SPLIT,
+        help="Outer split name, e.g. outer_01",
+    )
+    parser.add_argument(
+        "--inner",
+        default=INNER_SPLIT,
+        help="Inner split name, e.g. inner_01",
+    )
+    args = parser.parse_args()
+    
     TUNING_ROOT.mkdir(parents=True, exist_ok=True)
 
-    print("Starting Optuna XGBoost tuning...")
+    print(
+        f"Starting Optuna XGBoost tuning..."
+        f"{args.dataset} / {args.outer} / {args.inner}..."
+    )
 
     study = optuna.create_study(
         direction="minimize",
@@ -371,7 +406,10 @@ def main():
         best_params=best_params,
         models=models,
         validation_metrics=validation_metrics,
-        scaler=prepare_data()[4],
+        scaler=prepare_data(args.dataset,args.outer,args.inner)[4],
+        dataset=args.dataset,
+        outer_split=args.outer,
+        inner_split=args.inner
     )
 
     print("\nBest model saved to:")
