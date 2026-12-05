@@ -8,7 +8,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 RESULTS_ROOT = PROJECT_ROOT / "results"
 
-DATASET = "second_edition"
+DATASET = "first_edition"
 
 MODEL_CONFIG = {
     "GRU": {
