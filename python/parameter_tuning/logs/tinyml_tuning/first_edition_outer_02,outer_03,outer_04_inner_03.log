@@ -1,0 +1,16 @@
+Starting KerasTuner TinyML tuning...first_edition / outer_02,outer_03,outer_04 / inner_03...
+Traceback (most recent call last):
+  File "/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python/parameter_tuning/tune_tinyml_keras_tuner.py", line 370, in <module>
+    main()
+  File "/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python/parameter_tuning/tune_tinyml_keras_tuner.py", line 348, in main
+    best_hp, best_model, scaler = run_tuning(
+                                  ^^^^^^^^^^^
+  File "/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python/parameter_tuning/tune_tinyml_keras_tuner.py", line 238, in run_tuning
+    ) = prepare_data(dataset, outer_split, inner_split)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python/parameter_tuning/tune_tinyml_keras_tuner.py", line 125, in prepare_data
+    fit_df, validation_df = load_data(dataset, outer_split, inner_split)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python/parameter_tuning/tune_tinyml_keras_tuner.py", line 87, in load_data
+    raise FileNotFoundError(f"Missing fit file: {fit_path}")
+FileNotFoundError: Missing fit file: /Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python/data/first_edition/rotating_splits/outer_02,outer_03,outer_04/inner_03/fit.csv

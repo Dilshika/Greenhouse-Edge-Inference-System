@@ -97,25 +97,28 @@ def load_data(dataset, outer_split, inner_split):
     return fit_df, validation_df
 
 
-def create_windows(df, lookback, horizon):
+def create_windows(values, lookback, horizon):
     """
-    Create sliding windows.
+    Create flattened sliding windows from a 2D scaled array.
 
     TinyML input shape:
         X: (samples, lookback * features)
         y: (samples, features)
     """
-
-    values = df[FEATURE_COLUMNS].values
-
     X = []
     y = []
 
-    for i in range(lookback, len(df) - horizon + 1):
-        X.append(values[i - lookback:i].flatten())
-        y.append(values[i + horizon - 1])
+    for i in range(lookback, len(values) - horizon + 1):
+        x_window = values[i - lookback:i]
+        y_target = values[i + horizon - 1]
 
-    return np.array(X), np.array(y)
+        if np.isnan(x_window).any() or np.isnan(y_target).any():
+            continue
+
+        X.append(x_window.reshape(-1))
+        y.append(y_target)
+
+    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
 
 
 def prepare_data(dataset, outer_split, inner_split):
@@ -123,23 +126,20 @@ def prepare_data(dataset, outer_split, inner_split):
 
     scaler = MinMaxScaler()
 
-    X_train_raw, y_train_raw = create_windows(
-        fit_df,
+    fit_scaled = scaler.fit_transform(fit_df[FEATURE_COLUMNS].values)
+    validation_scaled = scaler.transform(validation_df[FEATURE_COLUMNS].values)
+
+    X_train_scaled, y_train_scaled = create_windows(
+        fit_scaled,
         LOOKBACK,
         HORIZON
     )
 
-    X_validation_raw, y_validation_raw = create_windows(
-        validation_df,
+    X_validation_scaled, y_validation_scaled = create_windows(
+        validation_scaled,
         LOOKBACK,
         HORIZON
     )
-
-    X_train_scaled = scaler.fit_transform(X_train_raw)
-    X_validation_scaled = scaler.transform(X_validation_raw)
-
-    y_train_scaled = scaler.transform(y_train_raw)
-    y_validation_scaled = scaler.transform(y_validation_raw)
 
     return (
         X_train_scaled,
@@ -243,7 +243,7 @@ def run_tuning(dataset, outer_split, inner_split):
         max_trials=MAX_TRIALS,
         executions_per_trial=EXECUTIONS_PER_TRIAL,
         directory=TUNING_ROOT,
-        project_name="tinyml_greenhouse_tuning",
+        project_name=f"tinyml_{dataset}_{outer_split}_{inner_split}",
         overwrite=True,
         seed=RANDOM_SEED,
     )
@@ -319,7 +319,7 @@ def save_best_model(best_hp, best_model, scaler, dataset, outer_split, inner_spl
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Run KerasTuner for one LSTM inner split."
+        description="Run KerasTuner for one TinyML inner split."
     )
     parser.add_argument(
         "--dataset",
@@ -348,7 +348,7 @@ def main():
     best_hp, best_model, scaler = run_tuning(
         args.dataset,
         args.outer,
-        args.inner, 
+        args.inner,
     )
 
     output_dir = save_best_model(
