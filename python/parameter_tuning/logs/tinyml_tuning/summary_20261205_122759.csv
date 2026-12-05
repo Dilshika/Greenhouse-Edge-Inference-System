@@ -23,3 +23,12 @@ second_edition,outer_02,inner_03,SUCCESS,2026-12-05 16:32:14,2026-12-05 16:48:28
 second_edition,outer_03,inner_01,SUCCESS,2026-12-05 16:48:28,2026-12-05 16:57:31
 second_edition,outer_03,inner_02,SUCCESS,2026-12-05 16:57:31,2026-12-05 17:07:52
 second_edition,outer_03,inner_03,SUCCESS,2026-12-05 17:07:52,2026-12-05 17:23:17
+second_edition,outer_04,inner_01,SUCCESS,2026-12-05 17:23:17,2026-12-05 17:33:25
+second_edition,outer_04,inner_02,SUCCESS,2026-12-05 17:33:25,2026-12-05 17:44:11
+second_edition,outer_04,inner_03,SUCCESS,2026-12-05 17:44:11,2026-12-05 18:01:24
+second_edition,outer_05,inner_01,SUCCESS,2026-12-05 18:01:24,2026-12-05 18:10:59
+second_edition,outer_05,inner_02,SUCCESS,2026-12-05 18:10:59,2026-12-05 18:22:26
+second_edition,outer_05,inner_03,SUCCESS,2026-12-05 18:22:26,2026-12-05 18:40:05
+second_edition,outer_06,inner_01,SUCCESS,2026-12-05 18:40:05,2026-12-05 18:48:28
+second_edition,outer_06,inner_02,SUCCESS,2026-12-05 18:48:28,2026-12-05 18:59:36
+second_edition,outer_06,inner_03,SUCCESS,2026-12-05 18:59:36,2026-12-05 19:11:47
