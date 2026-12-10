@@ -29,7 +29,9 @@ from sklearn.preprocessing import MinMaxScaler
 # 1. CONFIGURATION
 # ============================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(
+    "/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python"
+)
 
 DATA_ROOT = PROJECT_ROOT / "data"
 RESULTS_ROOT = PROJECT_ROOT / "results"
