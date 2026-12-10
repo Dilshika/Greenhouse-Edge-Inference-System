@@ -2,7 +2,7 @@
 #!/bin/bash
 
 # ==========================================
-# GRU Hyperparameter Tuning - Overnight Run
+# TINYML Hyperparameter Tuning - Overnight Run
 # ==========================================
 
 set -u
@@ -87,7 +87,7 @@ done
 
 echo ""
 echo "=========================================="
-echo "GRU TUNING COMPLETED"
+echo "TINYML TUNING COMPLETED"
 echo "=========================================="
 echo "Total experiments : $TOTAL"
 echo "Successful        : $SUCCESS"
