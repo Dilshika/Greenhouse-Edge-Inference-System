@@ -2,14 +2,21 @@
 #!/bin/bash
 
 # ==========================================
-# GRU Hyperparameter Tuning - Overnight Run
+# TINYML Hyperparameter Tuning - Overnight
 # ==========================================
 
-set -u
+set -euo pipefail
 
 SCRIPT="tune_tinyml_keras_tuner.py"
+PYTHON="python"
+
 LOG_DIR="logs/tinyml_tuning"
 mkdir -p "$LOG_DIR"
+
+if [[ ! -f "$SCRIPT" ]]; then
+    echo "ERROR: Python script not found: $SCRIPT"
+    exit 1
+fi
 
 SUMMARY="$LOG_DIR/summary_$(date +%Y%m%d_%H%M%S).csv"
 
@@ -19,7 +26,11 @@ TOTAL=0
 SUCCESS=0
 FAILED=0
 
+echo "Python: $($PYTHON --version)"
+echo "Script: $SCRIPT"
+
 run_experiment() {
+
     local dataset=$1
     local outer=$2
     local inner=$3
@@ -34,11 +45,13 @@ run_experiment() {
 
     echo ""
     echo "=========================================="
-    echo "[$TOTAL] Running: $name"
+    echo "[$TOTAL/36] Running: $name"
     echo "Started: $start_time"
     echo "=========================================="
 
-    if python -u "$SCRIPT" \
+    local status
+
+    if "$PYTHON" -u "$SCRIPT" \
         --dataset "$dataset" \
         --outer "$outer" \
         --inner "$inner" \
@@ -46,49 +59,44 @@ run_experiment() {
 
         status="SUCCESS"
         SUCCESS=$((SUCCESS + 1))
-        echo "SUCCESS: $name"
 
     else
+
         status="FAILED"
         FAILED=$((FAILED + 1))
-        echo "FAILED: $name"
-        echo "Check log: $log_file"
+
     fi
 
     local end_time
     end_time=$(date '+%Y-%m-%d %H:%M:%S')
 
     echo "$dataset,$outer,$inner,$status,$start_time,$end_time" >> "$SUMMARY"
+
+    echo "Status: $status"
+    echo "Completed: $name"
 }
 
-# ==========================================
-# First Edition
-# ==========================================
+for dataset in first_edition second_edition; do
 
-for outer in outer_01 outer_02 outer_03 outer_04 outer_05 outer_06; do
-    for inner in inner_01 inner_02 inner_03; do
-        run_experiment "first_edition" "$outer" "$inner"
+    for outer in  outer_03 outer_04 outer_05 outer_06; do
+
+        for inner in inner_01 inner_02 inner_03; do
+
+            run_experiment "$dataset" "$outer" "$inner"
+
+        done
+
     done
+
 done
 
-# ==========================================
-# Second Edition
-# ==========================================
 
-for outer in outer_01 outer_02 outer_03 outer_04 outer_05 outer_06; do
-    for inner in inner_01 inner_02 inner_03; do
-        run_experiment "second_edition" "$outer" "$inner"
-    done
-done
-
-# ==========================================
-# Final Summary
-# ==========================================
 
 echo ""
 echo "=========================================="
-echo "GRU TUNING COMPLETED"
+echo "TINYML TUNING COMPLETED"
 echo "=========================================="
+
 echo "Total experiments : $TOTAL"
 echo "Successful        : $SUCCESS"
 echo "Failed            : $FAILED"
