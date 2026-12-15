@@ -1,157 +1,165 @@
-
 from pathlib import Path
 import json
 import joblib
+import numpy as np
 import pandas as pd
+from sklearn.metrics import mean_absolute_error
+from tensorflow import keras
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-
+PROJECT_ROOT = Path("/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python")
+DATA_ROOT = PROJECT_ROOT / "data"
 RESULTS_ROOT = PROJECT_ROOT / "results"
 
-DATASET = "first_edition"
+DATASET = "first_edition"  # Change to "first_edition" for the first edition
+FEATURE_COLUMNS = ["Temperature", "Humidity", "CO2"]
 
 MODEL_CONFIG = {
     "GRU": {
-        "folder": "gru_keras_tuned",
-        "file": "gru_keras_tuned_preprocessing.joblib",
+        "folder": "gru_keras_tuned_actual",
+        "prep_file": "gru_keras_tuned_preprocessing.joblib",
+        "model_file": "gru_keras_tuned_forecast.keras",
+        "flatten": False,
     },
     "LSTM": {
-        "folder": "lstm_keras_tuned",
-        "file": "lstm_keras_tuned_preprocessing.joblib",
+        "folder": "lstm_keras_tuned_actual",
+        "prep_file": "lstm_keras_tuned_preprocessing.joblib",
+        "model_file": "lstm_keras_tuned_forecast.keras",
+        "flatten": False,
     },
     "TinyML": {
-        "folder": "tinyml_keras_tuned",
-        "file": "tinyml_keras_tuned_preprocessing.joblib",
+        "folder": "tinyml_keras_tuned_actual",
+        "prep_file": "tinyml_keras_tuned_preprocessing.joblib",
+        "model_file": "tinyml_keras_tuned_forecast.keras",
+        "flatten": True,
     },
     "XGBoost": {
-        "folder": "xgboost_optuna_tuned",
-        "file": "xgboost_optuna_preprocessing.joblib",
+        "folder": "xgboost_optuna_tuned_actual",
+        "prep_file": "xgboost_optuna_preprocessing.joblib",
+        "model_file": "xgboost_optuna_models.joblib",
+        "flatten": True,
     },
 }
 
-OUTPUT_FILE = RESULTS_ROOT / f"best_hyperparameters_{DATASET}.xlsx"
+OUTPUT_FILE = RESULTS_ROOT / f"best_hyperparameters_and_mae_{DATASET}_actual.xlsx"
+
+
+def create_windows(values: np.ndarray, lookback: int, horizon: int, flatten: bool):
+    X, y = [], []
+    for i in range(lookback, len(values) - horizon + 1):
+        x_win = values[i - lookback : i]
+        y_tgt = values[i + horizon - 1]
+        if np.isnan(x_win).any() or np.isnan(y_tgt).any():
+            continue
+        X.append(x_win.reshape(-1) if flatten else x_win)
+        y.append(y_tgt)
+    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
+
+
+def evaluate_saved_model(model_name: str, config: dict, model_dir: Path, val_df: pd.DataFrame, prep: dict) -> dict:
+    scaler = prep["scaler"]
+    lookback = prep["lookback"]
+    horizon = prep["horizon"]
+
+    val_scaled = scaler.transform(val_df[FEATURE_COLUMNS].values)
+    X_val, y_val_scaled = create_windows(val_scaled, lookback, horizon, config["flatten"])
+
+    if model_name == "XGBoost":
+        # Can read directly from saved validation_metrics OR predict from saved models
+        models = joblib.load(model_dir / config["model_file"])
+        preds_scaled = np.column_stack([models[t].predict(X_val) for t in FEATURE_COLUMNS])
+    else:
+        model = keras.models.load_model(model_dir / config["model_file"])
+        preds_scaled = model.predict(X_val, verbose=0)
+
+    # 1. Scaled MAE (matches the objective used during KerasTuner & Optuna tuning)
+    scaled_maes = [
+        float(mean_absolute_error(y_val_scaled[:, i], preds_scaled[:, i]))
+        for i in range(len(FEATURE_COLUMNS))
+    ]
+
+    # 2. Physical-unit MAE (°C, %, ppm) after inverse scaling
+    y_val_phys = scaler.inverse_transform(y_val_scaled)
+    preds_phys = scaler.inverse_transform(preds_scaled)
+    phys_maes = [
+        float(mean_absolute_error(y_val_phys[:, i], preds_phys[:, i]))
+        for i in range(len(FEATURE_COLUMNS))
+    ]
+
+    return {
+        "Val_MAE_Scaled_Mean": round(float(np.mean(scaled_maes)), 6),
+        "Val_MAE_Temp_C": round(phys_maes[0], 4),
+        "Val_MAE_Humidity_Pct": round(phys_maes[1], 4),
+        "Val_MAE_CO2_ppm": round(phys_maes[2], 4),
+    }
 
 
 def main():
-
     dataset_path = RESULTS_ROOT / DATASET
-
     results = []
 
-    # Iterate through every outer split
-    outer_splits = sorted(dataset_path.glob("outer_*"))
-
-    for outer_path in outer_splits:
-
+    for outer_path in sorted(dataset_path.glob("outer_*")):
         outer_name = outer_path.name
-
-        # Iterate through every inner split
-        inner_splits = sorted(outer_path.glob("inner_*"))
-
-        for inner_path in inner_splits:
-
+        for inner_path in sorted(outer_path.glob("inner_*")):
             inner_name = inner_path.name
+            val_csv = DATA_ROOT / DATASET / "rotating_splits" / outer_name / inner_name / "validation.csv"
+            if not val_csv.exists():
+                print(f"Missing validation CSV: {val_csv}")
+                continue
 
-            print(f"\nProcessing {outer_name} / {inner_name}")
+            val_df = pd.read_csv(val_csv)
+            print(f"\nEvaluating {outer_name} / {inner_name}")
 
-            # Iterate through every model
             for model_name, config in MODEL_CONFIG.items():
+                model_dir = inner_path / config["folder"]
+                prep_path = model_dir / config["prep_file"]
 
-                preprocessing_path = (
-                    inner_path
-                    / config["folder"]
-                    / config["file"]
-                )
-
-                if not preprocessing_path.exists():
+                if not prep_path.exists():
                     print(f"  Missing: {model_name}")
                     continue
 
-                preprocessing = joblib.load(preprocessing_path)
-
-                if "best_hyperparameters" not in preprocessing:
+                prep = joblib.load(prep_path)
+                if "best_hyperparameters" not in prep:
                     print(f"  No hyperparameters: {model_name}")
                     continue
 
-                hyperparameters = preprocessing["best_hyperparameters"]
+                mae_metrics = evaluate_saved_model(model_name, config, model_dir, val_df, prep)
 
-                # Create one Excel row per model and split
                 row = {
                     "Dataset": DATASET,
                     "Outer Split": outer_name,
                     "Inner Split": inner_name,
                     "Model": model_name,
+                    **mae_metrics,
                 }
 
-                # Add each hyperparameter as a separate column
-                for key, value in hyperparameters.items():
-
+                for key, value in prep["best_hyperparameters"].items():
                     if isinstance(value, (dict, list, tuple)):
                         value = json.dumps(value)
-
                     row[key] = value
 
                 results.append(row)
-
-                print(f"  Completed: {model_name}")
+                print(f"  Completed: {model_name} -> Scaled MAE: {mae_metrics['Val_MAE_Scaled_Mean']}")
 
     if not results:
-        print("\nNo hyperparameter results found.")
+        print("\nNo results found.")
         return
 
-    # Create DataFrame
     df = pd.DataFrame(results)
+    id_cols = ["Dataset", "Outer Split", "Inner Split", "Model"]
+    mae_cols = ["Val_MAE_Scaled_Mean", "Val_MAE_Temp_C", "Val_MAE_Humidity_Pct", "Val_MAE_CO2_ppm"]
+    param_cols = sorted(c for c in df.columns if c not in id_cols and c not in mae_cols)
+    df = df[id_cols + mae_cols + param_cols]
 
-    # Keep identification columns first
-    identifier_columns = [
-        "Dataset",
-        "Outer Split",
-        "Inner Split",
-        "Model",
-    ]
-
-    parameter_columns = sorted(
-        col for col in df.columns
-        if col not in identifier_columns
-    )
-
-    df = df[identifier_columns + parameter_columns]
-
-    # Save Excel workbook
     with pd.ExcelWriter(OUTPUT_FILE, engine="openpyxl") as writer:
+        df.to_excel(writer, sheet_name="Best Parameters & MAE", index=False)
+        ws = writer.sheets["Best Parameters & MAE"]
+        ws.freeze_panes = "E2"
+        ws.auto_filter.ref = ws.dimensions
+        for col in ws.columns:
+            max_len = max(len(str(c.value)) if c.value is not None else 0 for c in col)
+            ws.column_dimensions[col[0].column_letter].width = min(max_len + 3, 40)
 
-        df.to_excel(
-            writer,
-            sheet_name="Best Parameters",
-            index=False
-        )
-
-        worksheet = writer.sheets["Best Parameters"]
-
-        # Freeze header and identification columns
-        worksheet.freeze_panes = "E2"
-
-        # Enable filters
-        worksheet.auto_filter.ref = worksheet.dimensions
-
-        # Automatically adjust column widths
-        for column in worksheet.columns:
-
-            max_length = max(
-                len(str(cell.value)) if cell.value is not None else 0
-                for cell in column
-            )
-
-            worksheet.column_dimensions[
-                column[0].column_letter
-            ].width = min(max_length + 3, 40)
-
-    print("\n" + "=" * 60)
-    print("HYPERPARAMETER EXTRACTION COMPLETED")
-    print("=" * 60)
-
-    print(f"Total records: {len(results)}")
-    print(f"Output file: {OUTPUT_FILE}")
+    print(f"\nSaved {len(results)} rows to: {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
