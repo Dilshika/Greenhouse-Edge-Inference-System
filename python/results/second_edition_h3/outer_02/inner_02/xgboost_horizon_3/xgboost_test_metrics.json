@@ -1,0 +1,71 @@
+{
+  "lookback": 12,
+  "horizon": 3,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_depth": 3,
+    "learning_rate": 0.106,
+    "subsample": 0.813,
+    "colsample_bytree": 0.778,
+    "min_child_weight": 4,
+    "gamma": 0.084,
+    "reg_alpha": 9.64,
+    "reg_lambda": 2.0,
+    "random_state": 42
+  },
+  "window_counts": {
+    "train": 83600,
+    "validation": 41310,
+    "test": 71640
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 83600,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 0,
+      "accepted_windows": 83600
+    },
+    "validation": {
+      "candidate_windows": 41760,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 450,
+      "accepted_windows": 41310
+    },
+    "test": {
+      "candidate_windows": 71645,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 5,
+      "accepted_windows": 71640
+    }
+  },
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.7044026851654053,
+      "rmse": 1.2119256202706081,
+      "r2": 0.9113093614578247,
+      "persistence_mae": 0.39830541610717773,
+      "persistence_rmse": 0.5717307445584647,
+      "improvement_over_persistence_mae": -0.30609726905822754,
+      "improvement_over_persistence_rmse": -0.6401948757121434
+    },
+    "Humidity": {
+      "mae": 2.2404539585113525,
+      "rmse": 3.62232951750981,
+      "r2": 0.9220399856567383,
+      "persistence_mae": 1.8751814365386963,
+      "persistence_rmse": 2.950562995593688,
+      "improvement_over_persistence_mae": -0.36527252197265625,
+      "improvement_over_persistence_rmse": -0.6717665219161217
+    },
+    "CO2": {
+      "mae": 41.884761810302734,
+      "rmse": 66.47222458008306,
+      "r2": 0.8596906065940857,
+      "persistence_mae": 37.38190841674805,
+      "persistence_rmse": 61.1866142045178,
+      "improvement_over_persistence_mae": -4.5028533935546875,
+      "improvement_over_persistence_rmse": -5.285610375565263
+    }
+  }
+}

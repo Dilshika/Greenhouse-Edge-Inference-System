@@ -30,4 +30,4 @@ for outer in {1..6}; do
     done
 done
 
-echo "All 18 first-edition XGBoost (horizon=3) runs completed!"
+echo "All 18 second-edition XGBoost (horizon=3) runs completed!"

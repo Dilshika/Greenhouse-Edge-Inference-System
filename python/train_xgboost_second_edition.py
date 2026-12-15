@@ -21,19 +21,19 @@ from training_data import (
 
 TARGETS = ["Temperature", "Humidity", "CO2"]
 
-# First-edition winning XGBoost configuration (recurs in 5 splits)
+# Second-edition winning XGBoost configuration (recurs in 9 of 18 splits)
 # Order: n_estimators / max_depth / learning_rate / subsample / colsample_bytree
 #        / min_child_weight / gamma / reg_alpha / reg_lambda
-FIRST_EDITION_XGB_HYPERPARAMETERS = {
-    "n_estimators": 300,
-    "max_depth": 6,
-    "learning_rate": 0.168,
-    "subsample": 0.915,
-    "colsample_bytree": 0.982,
-    "min_child_weight": 3,
-    "gamma": 0.052,
-    "reg_alpha": 3.09,
-    "reg_lambda": 5.28,
+SECOND_EDITION_XGB_HYPERPARAMETERS = {
+    "n_estimators": 100,
+    "max_depth": 3,
+    "learning_rate": 0.106,
+    "subsample": 0.813,
+    "colsample_bytree": 0.778,
+    "min_child_weight": 4,
+    "gamma": 0.084,
+    "reg_alpha": 9.64,
+    "reg_lambda": 2.00,
     "random_state": 42,
 }
 
@@ -50,15 +50,15 @@ def flatten_history(X):
 
 
 def make_model(
-    n_estimators=300,
-    max_depth=6,
-    learning_rate=0.168,
-    subsample=0.915,
-    colsample_bytree=0.982,
-    min_child_weight=3,
-    gamma=0.052,
-    reg_alpha=3.09,
-    reg_lambda=5.28,
+    n_estimators=100,
+    max_depth=3,
+    learning_rate=0.106,
+    subsample=0.813,
+    colsample_bytree=0.778,
+    min_child_weight=4,
+    gamma=0.084,
+    reg_alpha=9.64,
+    reg_lambda=2.00,
     random_state=42,
 ):
     return xgb.XGBRegressor(
@@ -182,8 +182,6 @@ def train_one_target(
         verbose=False,
     )
 
-    # The sklearn interface uses the best iteration
-    # for prediction when early stopping is enabled.
     prediction = model.predict(X_test)
 
     metrics = evaluate(
@@ -212,7 +210,7 @@ def train_xgboost(
     )
 
     if hyperparameters is None:
-        hyperparameters = FIRST_EDITION_XGB_HYPERPARAMETERS.copy()
+        hyperparameters = SECOND_EDITION_XGB_HYPERPARAMETERS.copy()
 
     train_df = load_split(train_path)
     validation_df = load_split(validation_path)
@@ -310,7 +308,6 @@ def train_xgboost(
         axis=1,
     )
 
-    # Save the three independently trained models.
     model_path = output_dir / "xgboost_models.joblib"
 
     joblib.dump(
