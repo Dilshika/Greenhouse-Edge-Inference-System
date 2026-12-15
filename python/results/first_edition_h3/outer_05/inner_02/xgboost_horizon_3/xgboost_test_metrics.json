@@ -1,0 +1,71 @@
+{
+  "lookback": 12,
+  "horizon": 3,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.168,
+    "subsample": 0.915,
+    "colsample_bytree": 0.982,
+    "min_child_weight": 3,
+    "gamma": 0.052,
+    "reg_alpha": 3.09,
+    "reg_lambda": 5.28,
+    "random_state": 42
+  },
+  "window_counts": {
+    "train": 57291,
+    "validation": 28920,
+    "test": 49460
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 57915,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 624,
+      "accepted_windows": 57291
+    },
+    "validation": {
+      "candidate_windows": 28920,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 0,
+      "accepted_windows": 28920
+    },
+    "test": {
+      "candidate_windows": 49630,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 170,
+      "accepted_windows": 49460
+    }
+  },
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.38926318287849426,
+      "rmse": 0.6654302759954495,
+      "r2": 0.934730589389801,
+      "persistence_mae": 0.31175899505615234,
+      "persistence_rmse": 0.4990776017686305,
+      "improvement_over_persistence_mae": -0.07750418782234192,
+      "improvement_over_persistence_rmse": -0.166352674226819
+    },
+    "Humidity": {
+      "mae": 1.4158504009246826,
+      "rmse": 2.1021528017671645,
+      "r2": 0.9521600008010864,
+      "persistence_mae": 1.163263201713562,
+      "persistence_rmse": 1.7955659161256714,
+      "improvement_over_persistence_mae": -0.2525871992111206,
+      "improvement_over_persistence_rmse": -0.30658688564149306
+    },
+    "CO2": {
+      "mae": 50.88397216796875,
+      "rmse": 75.76784997506363,
+      "r2": 0.8181353807449341,
+      "persistence_mae": 47.31081771850586,
+      "persistence_rmse": 69.26388553816304,
+      "improvement_over_persistence_mae": -3.5731544494628906,
+      "improvement_over_persistence_rmse": -6.5039644369005885
+    }
+  }
+}
