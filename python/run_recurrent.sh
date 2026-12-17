@@ -26,7 +26,7 @@ for outer in {1..6}; do
             --lookback 12 \
             --horizon 3 \
             --interval-minutes 5 \
-            --model lstm
+            --model gru
 
     done
 done
