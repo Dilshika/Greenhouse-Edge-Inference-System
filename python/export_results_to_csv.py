@@ -42,13 +42,12 @@ HEADERS = [
 
 
 def find_metrics_json(results_dir, edition, outer_id, inner_id, model):
-    """Check standard model folder and xgboost_horizon_3 folder."""
+    """Check both <model>_horizon_3 and standard <model> folders."""
     base = Path(results_dir) / edition / f"outer_{outer_id}" / f"inner_{inner_id}"
     candidates = [
+        base / f"{model}_horizon_3" / f"{model}_test_metrics.json",
         base / model / f"{model}_test_metrics.json",
     ]
-    if model == "xgboost":
-        candidates.append(base / "xgboost_horizon_3" / "xgboost_test_metrics.json")
 
     for path in candidates:
         if path.exists():
@@ -101,7 +100,7 @@ def main():
                 )
 
                 if json_path is None:
-                    print(f"SKIP: {args.edition}/outer_{outer_id}/inner_{inner_id}/{model}")
+                    print(f"SKIP: {args.edition}/outer_{outer_id}/inner_{inner_id}/{model}_horizon_3")
                     skipped += 1
                     continue
 
