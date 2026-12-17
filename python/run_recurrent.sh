@@ -12,7 +12,7 @@ for outer in {1..6}; do
         TRAIN="data/second_edition/rotating_splits/outer_${OUTER}/inner_${INNER}/fit.csv" #change to second edition when running second edition
         VALIDATION="data/second_edition/rotating_splits/outer_${OUTER}/inner_${INNER}/validation.csv"
         TEST="data/second_edition/rotating_splits/outer_${OUTER}/test_seen.csv"
-        OUTPUT="results/second_edition_h3/outer_${OUTER}/inner_${INNER}/gru_horizon_3"
+        OUTPUT="results/second_edition_h3/outer_${OUTER}/inner_${INNER}/lstm_horizon_3"
 
         echo "======================================================"
         echo "Running Second Edition RECURRENT (H=3) | Outer ${OUTER} - Inner ${INNER}"
@@ -26,7 +26,7 @@ for outer in {1..6}; do
             --lookback 12 \
             --horizon 3 \
             --interval-minutes 5 \
-            --model gru
+            --model lstm
 
     done
 done
