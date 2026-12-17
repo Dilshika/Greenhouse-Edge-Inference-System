@@ -12,7 +12,7 @@ for outer in {1..6}; do
         TRAIN="data/first_edition/rotating_splits/outer_${OUTER}/inner_${INNER}/fit.csv" #change to second edition when running second edition
         VALIDATION="data/first_edition/rotating_splits/outer_${OUTER}/inner_${INNER}/validation.csv"
         TEST="data/first_edition/rotating_splits/outer_${OUTER}/test_seen.csv"
-        OUTPUT="results/first_edition_h3/outer_${OUTER}/inner_${INNER}/recurrent_horizon_3"
+        OUTPUT="results/first_edition_h3/outer_${OUTER}/inner_${INNER}/gru_horizon_3"
 
         echo "======================================================"
         echo "Running First Edition RECURRENT (H=3) | Outer ${OUTER} - Inner ${INNER}"
