@@ -1,0 +1,71 @@
+{
+  "lookback": 12,
+  "horizon": 1,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.168,
+    "subsample": 0.915,
+    "colsample_bytree": 0.982,
+    "min_child_weight": 3,
+    "gamma": 0.052,
+    "reg_alpha": 3.09,
+    "reg_lambda": 5.28,
+    "random_state": 42
+  },
+  "window_counts": {
+    "train": 57330,
+    "validation": 28930,
+    "test": 49480
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 57925,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 595,
+      "accepted_windows": 57330
+    },
+    "validation": {
+      "candidate_windows": 28930,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 0,
+      "accepted_windows": 28930
+    },
+    "test": {
+      "candidate_windows": 49640,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 160,
+      "accepted_windows": 49480
+    }
+  },
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.19690565764904022,
+      "rmse": 0.359812635897819,
+      "r2": 0.9812710285186768,
+      "persistence_mae": 0.15384599566459656,
+      "persistence_rmse": 0.23698541175382606,
+      "improvement_over_persistence_mae": -0.043059661984443665,
+      "improvement_over_persistence_rmse": -0.12282722414399291
+    },
+    "Humidity": {
+      "mae": 0.7548766732215881,
+      "rmse": 1.195602581254681,
+      "r2": 0.9841363430023193,
+      "persistence_mae": 0.6270512342453003,
+      "persistence_rmse": 1.0121409003097213,
+      "improvement_over_persistence_mae": -0.12782543897628784,
+      "improvement_over_persistence_rmse": -0.18346168094495985
+    },
+    "CO2": {
+      "mae": 29.578556060791016,
+      "rmse": 45.16067776734811,
+      "r2": 0.9264948964118958,
+      "persistence_mae": 31.380395889282227,
+      "persistence_rmse": 46.50762811256074,
+      "improvement_over_persistence_mae": 1.801839828491211,
+      "improvement_over_persistence_rmse": 1.3469503452126261
+    }
+  }
+}
