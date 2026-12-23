@@ -1,0 +1,73 @@
+{
+  "model_name": "lstm",
+  "edition": "second_edition",
+  "lookback": 12,
+  "horizon": 1,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "recurrent_units": 64,
+    "dense_units": 32,
+    "dropout": 0.0,
+    "learning_rate": 0.0005,
+    "batch_size": 64,
+    "max_epochs": 100,
+    "patience": 10,
+    "random_seed": 42
+  },
+  "window_counts": {
+    "train": 83610,
+    "validation": 41340,
+    "test": 71650
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 83610,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 0,
+      "accepted_windows": 83610
+    },
+    "validation": {
+      "candidate_windows": 41770,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 430,
+      "accepted_windows": 41340
+    },
+    "test": {
+      "candidate_windows": 71655,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 5,
+      "accepted_windows": 71650
+    }
+  },
+  "epochs_completed": 37,
+  "best_validation_loss": 0.030364420264959335,
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.3411389887332916,
+      "rmse": 0.5556916831715796,
+      "r2": 0.9828922152519226,
+      "persistence_mae": 0.24576690793037415,
+      "persistence_rmse": 0.38224479854006244,
+      "improvement_over_persistence_mae": -0.09537208080291748,
+      "improvement_over_persistence_rmse": -0.17344688463151714
+    },
+    "Humidity": {
+      "mae": 1.3127361536026,
+      "rmse": 2.3312046240923703,
+      "r2": 0.9669649600982666,
+      "persistence_mae": 1.1581059694290161,
+      "persistence_rmse": 2.083779694105909,
+      "improvement_over_persistence_mae": -0.15463018417358398,
+      "improvement_over_persistence_rmse": -0.24742492998646126
+    },
+    "CO2": {
+      "mae": 30.049072265625,
+      "rmse": 43.64771805049635,
+      "r2": 0.940447211265564,
+      "persistence_mae": 24.29688835144043,
+      "persistence_rmse": 38.28185745691505,
+      "improvement_over_persistence_mae": -5.75218391418457,
+      "improvement_over_persistence_rmse": -5.365860593581303
+    }
+  }
+}
