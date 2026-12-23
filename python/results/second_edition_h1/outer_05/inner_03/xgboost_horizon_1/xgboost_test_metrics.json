@@ -1,0 +1,71 @@
+{
+  "lookback": 12,
+  "horizon": 1,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_depth": 3,
+    "learning_rate": 0.106,
+    "subsample": 0.813,
+    "colsample_bytree": 0.778,
+    "min_child_weight": 4,
+    "gamma": 0.084,
+    "reg_alpha": 9.64,
+    "reg_lambda": 2.0,
+    "random_state": 42
+  },
+  "window_counts": {
+    "train": 125010,
+    "validation": 41500,
+    "test": 71650
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 125440,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 430,
+      "accepted_windows": 125010
+    },
+    "validation": {
+      "candidate_windows": 41770,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 270,
+      "accepted_windows": 41500
+    },
+    "test": {
+      "candidate_windows": 71655,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 5,
+      "accepted_windows": 71650
+    }
+  },
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.38708192110061646,
+      "rmse": 0.7611865018096826,
+      "r2": 0.9678997993469238,
+      "persistence_mae": 0.24576690793037415,
+      "persistence_rmse": 0.38224479854006244,
+      "improvement_over_persistence_mae": -0.1413150131702423,
+      "improvement_over_persistence_rmse": -0.3789417032696202
+    },
+    "Humidity": {
+      "mae": 1.6415363550186157,
+      "rmse": 3.0031208653575368,
+      "r2": 0.9451773762702942,
+      "persistence_mae": 1.1581059694290161,
+      "persistence_rmse": 2.083779694105909,
+      "improvement_over_persistence_mae": -0.4834303855895996,
+      "improvement_over_persistence_rmse": -0.9193411712516277
+    },
+    "CO2": {
+      "mae": 26.668418884277344,
+      "rmse": 41.262993632972,
+      "r2": 0.9467768669128418,
+      "persistence_mae": 24.29688835144043,
+      "persistence_rmse": 38.28185745691505,
+      "improvement_over_persistence_mae": -2.371530532836914,
+      "improvement_over_persistence_rmse": -2.9811361760569497
+    }
+  }
+}
