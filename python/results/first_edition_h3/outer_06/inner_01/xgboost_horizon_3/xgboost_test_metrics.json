@@ -1,0 +1,71 @@
+{
+  "lookback": 12,
+  "horizon": 3,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.168,
+    "subsample": 0.915,
+    "colsample_bytree": 0.982,
+    "min_child_weight": 3,
+    "gamma": 0.052,
+    "reg_alpha": 3.09,
+    "reg_lambda": 5.28,
+    "random_state": 42
+  },
+  "window_counts": {
+    "train": 28301,
+    "validation": 28920,
+    "test": 49460
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 28925,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 624,
+      "accepted_windows": 28301
+    },
+    "validation": {
+      "candidate_windows": 28920,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 0,
+      "accepted_windows": 28920
+    },
+    "test": {
+      "candidate_windows": 49630,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 170,
+      "accepted_windows": 49460
+    }
+  },
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.3883167803287506,
+      "rmse": 0.575163446913515,
+      "r2": 0.9488142728805542,
+      "persistence_mae": 0.30949050188064575,
+      "persistence_rmse": 0.48875890638329306,
+      "improvement_over_persistence_mae": -0.07882627844810486,
+      "improvement_over_persistence_rmse": -0.0864045405302219
+    },
+    "Humidity": {
+      "mae": 1.6389472484588623,
+      "rmse": 2.455671507292312,
+      "r2": 0.9382802844047546,
+      "persistence_mae": 1.141568899154663,
+      "persistence_rmse": 1.7597003209130204,
+      "improvement_over_persistence_mae": -0.4973783493041992,
+      "improvement_over_persistence_rmse": -0.6959711863792915
+    },
+    "CO2": {
+      "mae": 68.85066223144531,
+      "rmse": 102.0652460591998,
+      "r2": 0.5670660734176636,
+      "persistence_mae": 48.10052490234375,
+      "persistence_rmse": 71.47112069745374,
+      "improvement_over_persistence_mae": -20.750137329101562,
+      "improvement_over_persistence_rmse": -30.594125361746052
+    }
+  }
+}

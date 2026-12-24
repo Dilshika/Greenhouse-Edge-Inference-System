@@ -1,0 +1,71 @@
+{
+  "lookback": 12,
+  "horizon": 3,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.168,
+    "subsample": 0.915,
+    "colsample_bytree": 0.982,
+    "min_child_weight": 3,
+    "gamma": 0.052,
+    "reg_alpha": 3.09,
+    "reg_lambda": 5.28,
+    "random_state": 42
+  },
+  "window_counts": {
+    "train": 28301,
+    "validation": 28920,
+    "test": 49460
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 28925,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 624,
+      "accepted_windows": 28301
+    },
+    "validation": {
+      "candidate_windows": 28920,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 0,
+      "accepted_windows": 28920
+    },
+    "test": {
+      "candidate_windows": 49630,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 170,
+      "accepted_windows": 49460
+    }
+  },
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.4197533428668976,
+      "rmse": 0.8063065989536895,
+      "r2": 0.8706116676330566,
+      "persistence_mae": 0.31874847412109375,
+      "persistence_rmse": 0.5155594523988719,
+      "improvement_over_persistence_mae": -0.10100486874580383,
+      "improvement_over_persistence_rmse": -0.2907471465548176
+    },
+    "Humidity": {
+      "mae": 1.5109922885894775,
+      "rmse": 2.214480738687199,
+      "r2": 0.9461416602134705,
+      "persistence_mae": 1.1771734952926636,
+      "persistence_rmse": 1.8206755967709811,
+      "improvement_over_persistence_mae": -0.33381879329681396,
+      "improvement_over_persistence_rmse": -0.39380514191621785
+    },
+    "CO2": {
+      "mae": 75.18501281738281,
+      "rmse": 101.03503897936844,
+      "r2": 0.5845465660095215,
+      "persistence_mae": 53.168601989746094,
+      "persistence_rmse": 76.54368391235818,
+      "improvement_over_persistence_mae": -22.01641082763672,
+      "improvement_over_persistence_rmse": -24.49135506701026
+    }
+  }
+}

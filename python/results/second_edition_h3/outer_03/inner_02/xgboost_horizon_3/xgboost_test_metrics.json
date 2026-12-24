@@ -1,0 +1,71 @@
+{
+  "lookback": 12,
+  "horizon": 3,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_depth": 3,
+    "learning_rate": 0.106,
+    "subsample": 0.813,
+    "colsample_bytree": 0.778,
+    "min_child_weight": 4,
+    "gamma": 0.084,
+    "reg_alpha": 9.64,
+    "reg_lambda": 2.0,
+    "random_state": 42
+  },
+  "window_counts": {
+    "train": 83600,
+    "validation": 41310,
+    "test": 71640
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 83600,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 0,
+      "accepted_windows": 83600
+    },
+    "validation": {
+      "candidate_windows": 41760,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 450,
+      "accepted_windows": 41310
+    },
+    "test": {
+      "candidate_windows": 71645,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 5,
+      "accepted_windows": 71640
+    }
+  },
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.8012939095497131,
+      "rmse": 1.3554255673788302,
+      "r2": 0.9088816046714783,
+      "persistence_mae": 0.4146510660648346,
+      "persistence_rmse": 0.6057905019034439,
+      "improvement_over_persistence_mae": -0.38664284348487854,
+      "improvement_over_persistence_rmse": -0.7496350654753864
+    },
+    "Humidity": {
+      "mae": 2.4060699939727783,
+      "rmse": 4.1924575383146445,
+      "r2": 0.8812502026557922,
+      "persistence_mae": 1.7940033674240112,
+      "persistence_rmse": 2.8560404694412047,
+      "improvement_over_persistence_mae": -0.6120666265487671,
+      "improvement_over_persistence_rmse": -1.3364170688734398
+    },
+    "CO2": {
+      "mae": 38.35200119018555,
+      "rmse": 58.370455775348155,
+      "r2": 0.8729990124702454,
+      "persistence_mae": 32.244319915771484,
+      "persistence_rmse": 52.78945503128442,
+      "improvement_over_persistence_mae": -6.1076812744140625,
+      "improvement_over_persistence_rmse": -5.581000744063736
+    }
+  }
+}
