@@ -1,0 +1,71 @@
+{
+  "lookback": 12,
+  "horizon": 3,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.168,
+    "subsample": 0.915,
+    "colsample_bytree": 0.982,
+    "min_child_weight": 3,
+    "gamma": 0.052,
+    "reg_alpha": 3.09,
+    "reg_lambda": 5.28,
+    "random_state": 42
+  },
+  "window_counts": {
+    "train": 28300,
+    "validation": 28920,
+    "test": 49460
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 28925,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 625,
+      "accepted_windows": 28300
+    },
+    "validation": {
+      "candidate_windows": 28920,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 0,
+      "accepted_windows": 28920
+    },
+    "test": {
+      "candidate_windows": 49630,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 170,
+      "accepted_windows": 49460
+    }
+  },
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.5755220651626587,
+      "rmse": 1.0827300091212362,
+      "r2": 0.8303223848342896,
+      "persistence_mae": 0.30865344405174255,
+      "persistence_rmse": 0.5011626375793553,
+      "improvement_over_persistence_mae": -0.26686862111091614,
+      "improvement_over_persistence_rmse": -0.5815673715418809
+    },
+    "Humidity": {
+      "mae": 1.7669812440872192,
+      "rmse": 2.7881816253008487,
+      "r2": 0.9137263894081116,
+      "persistence_mae": 1.0539931058883667,
+      "persistence_rmse": 1.6633324252847907,
+      "improvement_over_persistence_mae": -0.7129881381988525,
+      "improvement_over_persistence_rmse": -1.124849200016058
+    },
+    "CO2": {
+      "mae": 63.45669174194336,
+      "rmse": 91.54150249852522,
+      "r2": 0.698067307472229,
+      "persistence_mae": 48.99201202392578,
+      "persistence_rmse": 73.35032392246983,
+      "improvement_over_persistence_mae": -14.464679718017578,
+      "improvement_over_persistence_rmse": -18.191178576055393
+    }
+  }
+}

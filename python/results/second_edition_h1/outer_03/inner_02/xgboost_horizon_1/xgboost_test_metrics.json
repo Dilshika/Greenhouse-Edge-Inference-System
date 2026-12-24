@@ -1,0 +1,71 @@
+{
+  "lookback": 12,
+  "horizon": 1,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_depth": 3,
+    "learning_rate": 0.106,
+    "subsample": 0.813,
+    "colsample_bytree": 0.778,
+    "min_child_weight": 4,
+    "gamma": 0.084,
+    "reg_alpha": 9.64,
+    "reg_lambda": 2.0,
+    "random_state": 42
+  },
+  "window_counts": {
+    "train": 83610,
+    "validation": 41340,
+    "test": 71650
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 83610,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 0,
+      "accepted_windows": 83610
+    },
+    "validation": {
+      "candidate_windows": 41770,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 430,
+      "accepted_windows": 41340
+    },
+    "test": {
+      "candidate_windows": 71655,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 5,
+      "accepted_windows": 71650
+    }
+  },
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.4027111828327179,
+      "rmse": 0.7688363127596609,
+      "r2": 0.9706814289093018,
+      "persistence_mae": 0.2527843713760376,
+      "persistence_rmse": 0.40191167945833817,
+      "improvement_over_persistence_mae": -0.1499268114566803,
+      "improvement_over_persistence_rmse": -0.36692463330132274
+    },
+    "Humidity": {
+      "mae": 1.708070993423462,
+      "rmse": 3.269217235658001,
+      "r2": 0.9277899265289307,
+      "persistence_mae": 1.1764311790466309,
+      "persistence_rmse": 2.1861170075382956,
+      "improvement_over_persistence_mae": -0.531639814376831,
+      "improvement_over_persistence_rmse": -1.0831002281197053
+    },
+    "CO2": {
+      "mae": 22.93181800842285,
+      "rmse": 35.7639645065611,
+      "r2": 0.9523354768753052,
+      "persistence_mae": 20.950801849365234,
+      "persistence_rmse": 33.87938884161357,
+      "improvement_over_persistence_mae": -1.9810161590576172,
+      "improvement_over_persistence_rmse": -1.8845756649475334
+    }
+  }
+}

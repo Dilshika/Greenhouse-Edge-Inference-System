@@ -1,0 +1,17 @@
+python train_xgboost_first_edition.py \
+  --train "data/first_edition/rotating_splits/outer_01/inner_01/fit.csv" \
+  --validation "data/first_edition/rotating_splits/outer_01/inner_01/validation.csv" \
+  --test "data/first_edition/rotating_splits/outer_01/test_seen.csv" \
+  --output-dir "results/first_edition_h3/outer_01/inner_01/xgboost_horizon_3" \
+  --lookback 12 \
+  --horizon 3 \
+  --interval-minutes 5
+
+python train_xgboost_first_edition.py \
+  --train "data/first_edition/rotating_splits/outer_01/inner_02/fit.csv" \
+  --validation "data/first_edition/rotating_splits/outer_01/inner_02/validation.csv" \
+  --test "data/first_edition/rotating_splits/outer_02/test_seen.csv" \
+  --output-dir "results/first_edition_h3/outer_01/inner_02/xgboost_horizon_3" \
+  --lookback 12 \
+  --horizon 3 \
+  --interval-minutes 5

@@ -1,0 +1,71 @@
+{
+  "lookback": 12,
+  "horizon": 3,
+  "interval_minutes": 5.0,
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_depth": 3,
+    "learning_rate": 0.106,
+    "subsample": 0.813,
+    "colsample_bytree": 0.778,
+    "min_child_weight": 4,
+    "gamma": 0.084,
+    "reg_alpha": 9.64,
+    "reg_lambda": 2.0,
+    "random_state": 42
+  },
+  "window_counts": {
+    "train": 124980,
+    "validation": 41470,
+    "test": 71640
+  },
+  "window_audit": {
+    "train": {
+      "candidate_windows": 125430,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 450,
+      "accepted_windows": 124980
+    },
+    "validation": {
+      "candidate_windows": 41760,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 290,
+      "accepted_windows": 41470
+    },
+    "test": {
+      "candidate_windows": 71645,
+      "rejected_time_gaps": 0,
+      "rejected_missing_measurements": 5,
+      "accepted_windows": 71640
+    }
+  },
+  "test_metrics": {
+    "Temperature": {
+      "mae": 0.7157586812973022,
+      "rmse": 1.1991742650830255,
+      "r2": 0.9286786913871765,
+      "persistence_mae": 0.4146510660648346,
+      "persistence_rmse": 0.6057905019034439,
+      "improvement_over_persistence_mae": -0.30110761523246765,
+      "improvement_over_persistence_rmse": -0.5933837631795816
+    },
+    "Humidity": {
+      "mae": 2.2822632789611816,
+      "rmse": 3.808637945456716,
+      "r2": 0.901997983455658,
+      "persistence_mae": 1.7940033674240112,
+      "persistence_rmse": 2.8560404694412047,
+      "improvement_over_persistence_mae": -0.4882599115371704,
+      "improvement_over_persistence_rmse": -0.9525974760155114
+    },
+    "CO2": {
+      "mae": 34.98173904418945,
+      "rmse": 53.42185671979799,
+      "r2": 0.8936202526092529,
+      "persistence_mae": 32.244319915771484,
+      "persistence_rmse": 52.78945503128442,
+      "improvement_over_persistence_mae": -2.7374191284179688,
+      "improvement_over_persistence_rmse": -0.6324016885135677
+    }
+  }
+}
