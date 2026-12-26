@@ -24,14 +24,22 @@ from tensorflow.keras import layers
 from tensorflow.keras.callbacks import EarlyStopping
 from sklearn.preprocessing import MinMaxScaler
 
-
 # ============================================================
 # 1. CONFIGURATION
 # ============================================================
 
+
+
 PROJECT_ROOT = Path(
     "/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python"
 )
+
+import sys
+
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from training_data import load_split, build_windows
+
 
 DATA_ROOT = PROJECT_ROOT / "data"
 RESULTS_ROOT = PROJECT_ROOT / "results"
@@ -90,28 +98,49 @@ def load_data(dataset, outer_split, inner_split):
     if not validation_path.exists():
         raise FileNotFoundError(f"Missing validation file: {validation_path}")
 
-    fit_df = pd.read_csv(fit_path)
-    validation_df = pd.read_csv(validation_path)
+    fit_df = load_split(fit_path)
+    validation_df = load_split(validation_path)
 
     return fit_df, validation_df
 
 def create_windows(df, lookback, horizon):
-    values = df[FEATURE_COLUMNS].values
 
-    X = []
-    y = []
+    df = df.copy()
 
-    for i in range(lookback, len(df) - horizon + 1):
-        x_window = values[i - lookback:i]
-        y_target = values[i + horizon - 1]
+    df["Timestamp"] = pd.to_datetime(
+        df["Timestamp"],
+        errors="raise",
+    )
 
-        if np.isnan(x_window).any() or np.isnan(y_target).any():
-            continue
+    if df["Timestamp"].isna().any():
+        raise ValueError("Missing timestamps found.")
 
-        X.append(x_window)
-        y.append(y_target)
+    windows = build_windows(
+        df,
+        lookback=lookback,
+        horizon=horizon,
+        interval_minutes=INTERVAL_MINUTES,
+    )
 
-    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
+    return windows.X, windows.y
+
+# def create_windows(df, lookback, horizon):
+#     values = df[FEATURE_COLUMNS].values
+
+#     X = []
+#     y = []
+
+#     for i in range(lookback, len(df) - horizon + 1):
+#         x_window = values[i - lookback:i]
+#         y_target = values[i + horizon - 1]
+
+#         if np.isnan(x_window).any() or np.isnan(y_target).any():
+#             continue
+
+#         X.append(x_window)
+#         y.append(y_target)
+
+#     return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
 
 # ============================================================
 # 3. PREPARE DATA

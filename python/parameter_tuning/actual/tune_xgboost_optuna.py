@@ -32,6 +32,12 @@ PROJECT_ROOT = Path(
     "/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python"
 )
 
+import sys
+
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from training_data import load_split, build_windows
+
 DATA_ROOT = PROJECT_ROOT / "data"
 RESULTS_ROOT = PROJECT_ROOT / "results"
 TUNING_ROOT = PROJECT_ROOT / "parameter_tuning/actual/optuna_results"
@@ -88,33 +94,32 @@ def load_data(dataset, outer_split, inner_split):
             f"Missing validation file: {validation_path}"
         )
 
-    fit_df = pd.read_csv(fit_path)
-    validation_df = pd.read_csv(validation_path)
+    fit_df = load_split(fit_path)
+    validation_df = load_split(validation_path)
 
     return fit_df, validation_df
 
 
-def create_windows(values, lookback, horizon):
-    """
-    Create flattened sliding windows from a 2D scaled array.
+def create_windows(df, lookback, horizon):
 
-    X shape: (samples, lookback * features)
-    y shape: (samples, features)
-    """
-    X = []
-    y = []
+    df = df.copy()
 
-    for i in range(lookback, len(values) - horizon + 1):
-        x_window = values[i - lookback:i]
-        y_target = values[i + horizon - 1]
+    df["Timestamp"] = pd.to_datetime(
+        df["Timestamp"],
+        errors="raise",
+    )
 
-        if np.isnan(x_window).any() or np.isnan(y_target).any():
-            continue
+    if df["Timestamp"].isna().any():
+        raise ValueError("Missing timestamps found.")
 
-        X.append(x_window.reshape(-1))
-        y.append(y_target)
+    windows = build_windows(
+        df,
+        lookback=lookback,
+        horizon=horizon,
+        interval_minutes=INTERVAL_MINUTES,
+    )
 
-    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
+    return windows.X.reshape(len(windows.X), -1), windows.y
 
 
 def prepare_data(dataset, outer_split, inner_split):

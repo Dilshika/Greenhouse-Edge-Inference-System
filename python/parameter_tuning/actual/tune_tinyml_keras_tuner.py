@@ -33,6 +33,12 @@ PROJECT_ROOT = Path(
     "/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python"
 )
 
+import sys
+
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from training_data import load_split, build_windows
+
 DATA_ROOT = PROJECT_ROOT / "data"
 RESULTS_ROOT = PROJECT_ROOT / "results"
 TUNING_ROOT = PROJECT_ROOT / "parameter_tuning/actual/keras_tuner_results"
@@ -93,55 +99,85 @@ def load_data(dataset, outer_split, inner_split):
             f"Missing validation file: {validation_path}"
         )
 
-    fit_df = pd.read_csv(fit_path)
-    validation_df = pd.read_csv(validation_path)
+    fit_df = load_split(fit_path)
+    validation_df = load_split(validation_path)
 
     return fit_df, validation_df
 
 
-def create_windows(values, lookback, horizon):
-    """
-    Create flattened sliding windows from a 2D scaled array.
+def create_windows(df, lookback, horizon):
 
-    TinyML input shape:
-        X: (samples, lookback * features)
-        y: (samples, features)
-    """
-    X = []
-    y = []
+    df = df.copy()
 
-    for i in range(lookback, len(values) - horizon + 1):
-        x_window = values[i - lookback:i]
-        y_target = values[i + horizon - 1]
+    df["Timestamp"] = pd.to_datetime(
+        df["Timestamp"],
+        errors="raise",
+    )
 
-        if np.isnan(x_window).any() or np.isnan(y_target).any():
-            continue
+    windows = build_windows(
+        df,
+        lookback=lookback,
+        horizon=horizon,
+        interval_minutes=INTERVAL_MINUTES,
+    )
 
-        X.append(x_window.reshape(-1))
-        y.append(y_target)
-
-    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
+    return windows.X, windows.y
 
 
 def prepare_data(dataset, outer_split, inner_split):
-    fit_df, validation_df = load_data(dataset, outer_split, inner_split)
 
-    scaler = MinMaxScaler()
-
-    fit_scaled = scaler.fit_transform(fit_df[FEATURE_COLUMNS].values)
-    validation_scaled = scaler.transform(validation_df[FEATURE_COLUMNS].values)
-
-    X_train_scaled, y_train_scaled = create_windows(
-        fit_scaled,
-        LOOKBACK,
-        HORIZON
+    fit_df, validation_df = load_data(
+        dataset, outer_split, inner_split
     )
 
-    X_validation_scaled, y_validation_scaled = create_windows(
-        validation_scaled,
-        LOOKBACK,
-        HORIZON
+    # Generate compartment-aware windows FIRST.
+    X_train_raw, y_train_raw = create_windows(
+        fit_df, LOOKBACK, HORIZON
     )
+
+    X_validation_raw, y_validation_raw = create_windows(
+        validation_df, LOOKBACK, HORIZON
+    )
+
+    # Calculate statistics using training data only.
+    X_mean = X_train_raw.mean(axis=(0, 1), keepdims=True)
+    X_std = X_train_raw.std(axis=(0, 1), keepdims=True)
+
+    y_mean = y_train_raw.mean(axis=0, keepdims=True)
+    y_std = y_train_raw.std(axis=0, keepdims=True)
+
+    X_std = np.where(X_std < 1e-8, 1.0, X_std)
+    y_std = np.where(y_std < 1e-8, 1.0, y_std)
+
+    # Standardise.
+    X_train_scaled = (X_train_raw - X_mean) / X_std
+    X_validation_scaled = (
+        X_validation_raw - X_mean
+    ) / X_std
+
+    y_train_scaled = (y_train_raw - y_mean) / y_std
+    y_validation_scaled = (
+        y_validation_raw - y_mean
+    ) / y_std
+
+    # Flatten AFTER scaling for TinyML.
+    X_train_scaled = X_train_scaled.reshape(
+        len(X_train_scaled), -1
+    )
+
+    X_validation_scaled = X_validation_scaled.reshape(
+        len(X_validation_scaled), -1
+    )
+
+    scaler = {
+        "X_mean": X_mean,
+        "X_std": X_std,
+        "y_mean": y_mean,
+        "y_std": y_std,
+    }
+
+    print("Training shape:", X_train_scaled.shape)
+    print("Validation shape:", X_validation_scaled.shape)
 
     return (
         X_train_scaled,

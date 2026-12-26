@@ -78,7 +78,7 @@ run_experiment() {
 
 for dataset in first_edition second_edition; do
 
-    for outer in  outer_03 outer_04 outer_05 outer_06; do
+    for outer in  outer_01 outer_02 outer_03 outer_04 outer_05 outer_06; do
 
         for inner in inner_01 inner_02 inner_03; do
 
