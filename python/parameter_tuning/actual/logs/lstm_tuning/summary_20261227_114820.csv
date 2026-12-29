@@ -24,3 +24,14 @@ second_edition,outer_02,inner_01,SUCCESS,2026-12-28 18:28:28,2026-12-28 19:21:30
 second_edition,outer_02,inner_02,SUCCESS,2026-12-28 19:21:30,2026-12-28 20:55:08
 second_edition,outer_02,inner_03,SUCCESS,2026-12-28 20:55:08,2026-12-28 22:45:58
 second_edition,outer_03,inner_01,SUCCESS,2026-12-28 22:45:58,2026-12-28 23:34:03
+second_edition,outer_03,inner_02,SUCCESS,2026-12-28 23:34:03,2026-12-29 01:15:44
+second_edition,outer_03,inner_03,SUCCESS,2026-12-29 01:15:44,2026-12-29 02:47:31
+second_edition,outer_04,inner_01,SUCCESS,2026-12-29 02:47:31,2026-12-29 03:28:06
+second_edition,outer_04,inner_02,SUCCESS,2026-12-29 03:28:06,2026-12-29 04:49:18
+second_edition,outer_04,inner_03,SUCCESS,2026-12-29 04:49:18,2026-12-29 06:21:14
+second_edition,outer_05,inner_01,SUCCESS,2026-12-29 06:21:14,2026-12-29 06:56:36
+second_edition,outer_05,inner_02,SUCCESS,2026-12-29 06:56:36,2026-12-29 08:12:48
+second_edition,outer_05,inner_03,SUCCESS,2026-12-29 08:12:48,2026-12-29 09:41:46
+second_edition,outer_06,inner_01,SUCCESS,2026-12-29 09:41:46,2026-12-29 10:24:56
+second_edition,outer_06,inner_02,SUCCESS,2026-12-29 10:24:56,2026-12-29 11:47:35
+second_edition,outer_06,inner_03,SUCCESS,2026-12-29 11:47:35,2026-12-29 13:26:59
