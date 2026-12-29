@@ -44,7 +44,7 @@ RESULTS_ROOT = PROJECT_ROOT / "results"
 TUNING_ROOT = PROJECT_ROOT / "parameter_tuning/actual/optuna_results"
 
 DATASET = "second_edition"
-OUTER_SPLIT = "outer_04"
+OUTER_SPLIT = "outer_06"
 INNER_SPLIT = "inner_03"
 
 LOOKBACK = 12
