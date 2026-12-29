@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 import optuna
 import argparse
+from functools import lru_cache
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.preprocessing import MinMaxScaler
 from xgboost import XGBRegressor
@@ -42,9 +43,9 @@ DATA_ROOT = PROJECT_ROOT / "data"
 RESULTS_ROOT = PROJECT_ROOT / "results"
 TUNING_ROOT = PROJECT_ROOT / "parameter_tuning/actual/optuna_results"
 
-DATASET = "first_edition"
-OUTER_SPLIT = "outer_01"
-INNER_SPLIT = "inner_01"
+DATASET = "second_edition"
+OUTER_SPLIT = "outer_04"
+INNER_SPLIT = "inner_03"
 
 LOOKBACK = 12
 HORIZON = 3
@@ -101,13 +102,12 @@ def load_data(dataset, outer_split, inner_split):
 
 
 def create_windows(df, lookback, horizon):
+    """Build 3D windows from timestamped, compartment-labelled data."""
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError("create_windows requires a DataFrame, not a NumPy array")
 
     df = df.copy()
-
-    df["Timestamp"] = pd.to_datetime(
-        df["Timestamp"],
-        errors="raise",
-    )
+    df["Timestamp"] = pd.to_datetime(df["Timestamp"], errors="raise")
 
     if df["Timestamp"].isna().any():
         raise ValueError("Missing timestamps found.")
@@ -119,28 +119,51 @@ def create_windows(df, lookback, horizon):
         interval_minutes=INTERVAL_MINUTES,
     )
 
-    return windows.X.reshape(len(windows.X), -1), windows.y
+    # Keep the time and feature dimensions until after scaling.
+    return windows.X, windows.y
 
 
 def prepare_data(dataset, outer_split, inner_split):
+    # Reuse identical prepared arrays for every trial and the final refit.
+    return _prepare_data(dataset, outer_split, inner_split, HORIZON)
+
+
+@lru_cache(maxsize=1)
+def _prepare_data(dataset, outer_split, inner_split, horizon):
     fit_df, validation_df = load_data(dataset, outer_split, inner_split)
 
+    if fit_df["Timestamp"].max() >= validation_df["Timestamp"].min():
+        raise ValueError("Training and validation periods overlap or are out of order.")
+
+    if set(fit_df["Compartment"]) != set(validation_df["Compartment"]):
+        raise ValueError("Training and validation compartments do not match.")
+
+    # Generate windows BEFORE conversion/scaling removes metadata.
+    X_train_raw, y_train_raw = create_windows(fit_df, LOOKBACK, horizon)
+    X_validation_raw, y_validation_raw = create_windows(
+        validation_df, LOOKBACK, horizon
+    )
+
+    # Keep the original MinMax scaling method: fit on training rows only.
+    # No validation or test observations influence the scaler.
     scaler = MinMaxScaler()
+    scaler.fit(fit_df[FEATURE_COLUMNS].to_numpy())
 
-    fit_scaled = scaler.fit_transform(fit_df[FEATURE_COLUMNS].values)
-    validation_scaled = scaler.transform(validation_df[FEATURE_COLUMNS].values)
+    n_features = len(FEATURE_COLUMNS)
 
-    X_train_scaled, y_train_scaled = create_windows(
-        fit_scaled,
-        LOOKBACK,
-        HORIZON
-    )
+    def scale_and_flatten(X):
+        # Scale each environmental feature independently at every time step,
+        # then flatten the 12 x 3 window for XGBoost.
+        scaled = scaler.transform(X.reshape(-1, n_features))
+        return scaled.reshape(len(X), -1).astype(np.float32)
 
-    X_validation_scaled, y_validation_scaled = create_windows(
-        validation_scaled,
-        LOOKBACK,
-        HORIZON
-    )
+    X_train_scaled = scale_and_flatten(X_train_raw)
+    X_validation_scaled = scale_and_flatten(X_validation_raw)
+    y_train_scaled = scaler.transform(y_train_raw).astype(np.float32)
+    y_validation_scaled = scaler.transform(y_validation_raw).astype(np.float32)
+
+    print("Training shapes:", X_train_scaled.shape, y_train_scaled.shape)
+    print("Validation shapes:", X_validation_scaled.shape, y_validation_scaled.shape)
 
     return (
         X_train_scaled,
@@ -149,6 +172,7 @@ def prepare_data(dataset, outer_split, inner_split):
         y_validation_scaled,
         scaler,
     )
+
 
 # ============================================================
 # 3. OPTUNA OBJECTIVE
