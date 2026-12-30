@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 import optuna
 import argparse
+from functools import lru_cache
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.preprocessing import MinMaxScaler
 from xgboost import XGBRegressor
@@ -32,13 +33,19 @@ PROJECT_ROOT = Path(
     "/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python"
 )
 
+import sys
+
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from training_data import load_split, build_windows
+
 DATA_ROOT = PROJECT_ROOT / "data"
 RESULTS_ROOT = PROJECT_ROOT / "results"
 TUNING_ROOT = PROJECT_ROOT / "parameter_tuning/actual/optuna_results"
 
-DATASET = "first_edition"
-OUTER_SPLIT = "outer_01"
-INNER_SPLIT = "inner_01"
+DATASET = "second_edition"
+OUTER_SPLIT = "outer_06"
+INNER_SPLIT = "inner_03"
 
 LOOKBACK = 12
 HORIZON = 3
@@ -88,54 +95,75 @@ def load_data(dataset, outer_split, inner_split):
             f"Missing validation file: {validation_path}"
         )
 
-    fit_df = pd.read_csv(fit_path)
-    validation_df = pd.read_csv(validation_path)
+    fit_df = load_split(fit_path)
+    validation_df = load_split(validation_path)
 
     return fit_df, validation_df
 
 
-def create_windows(values, lookback, horizon):
-    """
-    Create flattened sliding windows from a 2D scaled array.
+def create_windows(df, lookback, horizon):
+    """Build 3D windows from timestamped, compartment-labelled data."""
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError("create_windows requires a DataFrame, not a NumPy array")
 
-    X shape: (samples, lookback * features)
-    y shape: (samples, features)
-    """
-    X = []
-    y = []
+    df = df.copy()
+    df["Timestamp"] = pd.to_datetime(df["Timestamp"], errors="raise")
 
-    for i in range(lookback, len(values) - horizon + 1):
-        x_window = values[i - lookback:i]
-        y_target = values[i + horizon - 1]
+    if df["Timestamp"].isna().any():
+        raise ValueError("Missing timestamps found.")
 
-        if np.isnan(x_window).any() or np.isnan(y_target).any():
-            continue
+    windows = build_windows(
+        df,
+        lookback=lookback,
+        horizon=horizon,
+        interval_minutes=INTERVAL_MINUTES,
+    )
 
-        X.append(x_window.reshape(-1))
-        y.append(y_target)
-
-    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
+    # Keep the time and feature dimensions until after scaling.
+    return windows.X, windows.y
 
 
 def prepare_data(dataset, outer_split, inner_split):
+    # Reuse identical prepared arrays for every trial and the final refit.
+    return _prepare_data(dataset, outer_split, inner_split, HORIZON)
+
+
+@lru_cache(maxsize=1)
+def _prepare_data(dataset, outer_split, inner_split, horizon):
     fit_df, validation_df = load_data(dataset, outer_split, inner_split)
 
+    if fit_df["Timestamp"].max() >= validation_df["Timestamp"].min():
+        raise ValueError("Training and validation periods overlap or are out of order.")
+
+    if set(fit_df["Compartment"]) != set(validation_df["Compartment"]):
+        raise ValueError("Training and validation compartments do not match.")
+
+    # Generate windows BEFORE conversion/scaling removes metadata.
+    X_train_raw, y_train_raw = create_windows(fit_df, LOOKBACK, horizon)
+    X_validation_raw, y_validation_raw = create_windows(
+        validation_df, LOOKBACK, horizon
+    )
+
+    # Keep the original MinMax scaling method: fit on training rows only.
+    # No validation or test observations influence the scaler.
     scaler = MinMaxScaler()
+    scaler.fit(fit_df[FEATURE_COLUMNS].to_numpy())
 
-    fit_scaled = scaler.fit_transform(fit_df[FEATURE_COLUMNS].values)
-    validation_scaled = scaler.transform(validation_df[FEATURE_COLUMNS].values)
+    n_features = len(FEATURE_COLUMNS)
 
-    X_train_scaled, y_train_scaled = create_windows(
-        fit_scaled,
-        LOOKBACK,
-        HORIZON
-    )
+    def scale_and_flatten(X):
+        # Scale each environmental feature independently at every time step,
+        # then flatten the 12 x 3 window for XGBoost.
+        scaled = scaler.transform(X.reshape(-1, n_features))
+        return scaled.reshape(len(X), -1).astype(np.float32)
 
-    X_validation_scaled, y_validation_scaled = create_windows(
-        validation_scaled,
-        LOOKBACK,
-        HORIZON
-    )
+    X_train_scaled = scale_and_flatten(X_train_raw)
+    X_validation_scaled = scale_and_flatten(X_validation_raw)
+    y_train_scaled = scaler.transform(y_train_raw).astype(np.float32)
+    y_validation_scaled = scaler.transform(y_validation_raw).astype(np.float32)
+
+    print("Training shapes:", X_train_scaled.shape, y_train_scaled.shape)
+    print("Validation shapes:", X_validation_scaled.shape, y_validation_scaled.shape)
 
     return (
         X_train_scaled,
@@ -144,6 +172,7 @@ def prepare_data(dataset, outer_split, inner_split):
         y_validation_scaled,
         scaler,
     )
+
 
 # ============================================================
 # 3. OPTUNA OBJECTIVE
