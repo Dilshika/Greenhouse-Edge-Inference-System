@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import sys
 import joblib
 import numpy as np
 import pandas as pd
@@ -7,10 +8,13 @@ from sklearn.metrics import mean_absolute_error
 from tensorflow import keras
 
 PROJECT_ROOT = Path("/Users/dilshika/Desktop/Research/Greenhouse-Edge-Inference-System/python")
+sys.path.insert(0, str(PROJECT_ROOT))
+from training_data import load_split, build_windows
+
 DATA_ROOT = PROJECT_ROOT / "data"
 RESULTS_ROOT = PROJECT_ROOT / "results"
 
-DATASET = "first_edition"  # Change to "first_edition" for the first edition
+DATASET = "second_edition"  # Change to "first_edition" for the first edition
 FEATURE_COLUMNS = ["Temperature", "Humidity", "CO2"]
 
 MODEL_CONFIG = {
@@ -60,36 +64,66 @@ def evaluate_saved_model(model_name: str, config: dict, model_dir: Path, val_df:
     lookback = prep["lookback"]
     horizon = prep["horizon"]
 
-    val_scaled = scaler.transform(val_df[FEATURE_COLUMNS].values)
-    X_val, y_val_scaled = create_windows(val_scaled, lookback, horizon, config["flatten"])
+    feature_columns = prep.get("feature_columns", FEATURE_COLUMNS)
+    target_columns = prep.get("target_columns", FEATURE_COLUMNS)
+
+    if isinstance(scaler, dict):
+        # Reproduce TinyML training preprocessing using saved statistics.
+        required = {"X_mean", "X_std", "y_mean", "y_std"}
+        if not required.issubset(scaler):
+            raise ValueError(f"Unsupported scaler dictionary for {model_name}: {list(scaler)}")
+        val_df = val_df.copy()
+        val_df["Timestamp"] = pd.to_datetime(val_df["Timestamp"], errors="raise")
+        windows = build_windows(
+            val_df, lookback=lookback, horizon=horizon,
+            interval_minutes=prep.get("interval_minutes", 5),
+        )
+        X_val = (windows.X - scaler["X_mean"]) / scaler["X_std"]
+        y_val_scaled = (windows.y - scaler["y_mean"]) / scaler["y_std"]
+        if config["flatten"] and len(X_val):
+            X_val = X_val.reshape(len(X_val), -1)
+    else:
+        # Preserve the original preprocessing for sklearn scalers.
+        val_scaled = scaler.transform(val_df[feature_columns].values)
+        X_val, y_val_scaled = create_windows(val_scaled, lookback, horizon, config["flatten"])
+
+    if len(X_val) == 0:
+        raise ValueError(f"No valid validation windows for {model_name}")
 
     if model_name == "XGBoost":
         # Can read directly from saved validation_metrics OR predict from saved models
         models = joblib.load(model_dir / config["model_file"])
-        preds_scaled = np.column_stack([models[t].predict(X_val) for t in FEATURE_COLUMNS])
+        preds_scaled = np.column_stack([models[t].predict(X_val) for t in target_columns])
     else:
-        model = keras.models.load_model(model_dir / config["model_file"])
+        model = keras.models.load_model(model_dir / config["model_file"], compile=False)
         preds_scaled = model.predict(X_val, verbose=0)
+
+    if preds_scaled.shape != y_val_scaled.shape:
+        raise ValueError(f"Prediction shape {preds_scaled.shape} != target shape {y_val_scaled.shape} for {model_name}")
 
     # 1. Scaled MAE (matches the objective used during KerasTuner & Optuna tuning)
     scaled_maes = [
         float(mean_absolute_error(y_val_scaled[:, i], preds_scaled[:, i]))
-        for i in range(len(FEATURE_COLUMNS))
+        for i in range(len(target_columns))
     ]
 
     # 2. Physical-unit MAE (°C, %, ppm) after inverse scaling
-    y_val_phys = scaler.inverse_transform(y_val_scaled)
-    preds_phys = scaler.inverse_transform(preds_scaled)
-    phys_maes = [
-        float(mean_absolute_error(y_val_phys[:, i], preds_phys[:, i]))
-        for i in range(len(FEATURE_COLUMNS))
-    ]
+    if isinstance(scaler, dict):
+        y_val_phys = y_val_scaled * scaler["y_std"] + scaler["y_mean"]
+        preds_phys = preds_scaled * scaler["y_std"] + scaler["y_mean"]
+    else:
+        y_val_phys = scaler.inverse_transform(y_val_scaled)
+        preds_phys = scaler.inverse_transform(preds_scaled)
+    phys_maes = {
+        target: float(mean_absolute_error(y_val_phys[:, i], preds_phys[:, i]))
+        for i, target in enumerate(target_columns)
+    }
 
     return {
         "Val_MAE_Scaled_Mean": round(float(np.mean(scaled_maes)), 6),
-        "Val_MAE_Temp_C": round(phys_maes[0], 4),
-        "Val_MAE_Humidity_Pct": round(phys_maes[1], 4),
-        "Val_MAE_CO2_ppm": round(phys_maes[2], 4),
+        "Val_MAE_Temp_C": round(phys_maes["Temperature"], 4),
+        "Val_MAE_Humidity_Pct": round(phys_maes["Humidity"], 4),
+        "Val_MAE_CO2_ppm": round(phys_maes["CO2"], 4),
     }
 
 
@@ -122,7 +156,9 @@ def main():
                     print(f"  No hyperparameters: {model_name}")
                     continue
 
-                mae_metrics = evaluate_saved_model(model_name, config, model_dir, val_df, prep)
+                # Use the original training loader for dictionary-based preprocessing.
+                model_val_df = load_split(val_csv) if isinstance(prep["scaler"], dict) else val_df
+                mae_metrics = evaluate_saved_model(model_name, config, model_dir, model_val_df, prep)
 
                 row = {
                     "Dataset": DATASET,
