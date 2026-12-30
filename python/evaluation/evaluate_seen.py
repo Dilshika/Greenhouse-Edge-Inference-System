@@ -166,7 +166,7 @@ def calculate_metrics(y_true, y_pred, persistence):
 
 def evaluate_model(dataset, outer_split, inner_split, model_name,
                    test_df, horizon, split_name):
-    model_dir = (RESULTS_ROOT / f"{dataset}_h1" / outer_split / inner_split
+    model_dir = (RESULTS_ROOT / f"{dataset}_h3" / outer_split / inner_split
                  / MODEL_FOLDER_TEMPLATE[horizon].format(model=model_name))
     if not model_dir.exists():
         print(f"Skipping missing model folder: {model_dir}")
@@ -249,7 +249,7 @@ def main():
         return
 
     detailed = pd.DataFrame(all_results)
-    detailed.to_csv(output_root / f"{args.split}_results_detailed.csv", index=False)
+    detailed.to_csv(output_root / f"{args.split}_results_detailed_latest.csv", index=False)
 
     pooled = detailed[detailed["Compartment"] == "ALL"]
     summary = (pooled.groupby(["Dataset", "Model", "Target"])
@@ -260,11 +260,11 @@ def main():
                     Improvement_MAE_mean=("Improvement_MAE", "mean"),
                     Improvement_RMSE_mean=("Improvement_RMSE", "mean"))
                .reset_index())
-    summary.to_csv(output_root / f"{args.split}_results_summary.csv", index=False)
+    summary.to_csv(output_root / f"{args.split}_results_summary_latest.csv", index=False)
 
     print("\nEvaluation complete.")
-    print(f"Detailed: {output_root / f'{args.split}_results_detailed.csv'}")
-    print(f"Summary:  {output_root / f'{args.split}_results_summary.csv'}")
+    print(f"Detailed: {output_root / f'{args.split}_results_detailed_latest.csv'}")
+    print(f"Summary:  {output_root / f'{args.split}_results_summary_latest.csv'}")
 
 
 if __name__ == "__main__":
