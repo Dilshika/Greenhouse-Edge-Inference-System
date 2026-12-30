@@ -31,17 +31,17 @@ TARGETS = ["Temperature", "Humidity", "CO2"]
 # First-edition winning recurrent configurations
 # Order: recurrent_units / dense_units / dropout / learning_rate
 FIRST_EDITION_HYPERPARAMETERS = {
-    "gru": {
-        "recurrent_units": 128,
-        "dense_units": 32,
-        "dropout": 0.1,
-        "learning_rate": 0.0001,
+     "gru": {
+      "recurrent_units": 64,
+      "dense_units": 32,
+      "dropout": 0.0,
+      "learning_rate": 0.0005
     },
     "lstm": {
-        "recurrent_units": 96,
-        "dense_units": 64,
-        "dropout": 0.1,
-        "learning_rate": 0.001,
+      "recurrent_units": 128,
+      "dense_units": 32,
+      "dropout": 0.1,
+      "learning_rate": 0.0005
     },
 }
 

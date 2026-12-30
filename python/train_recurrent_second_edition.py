@@ -28,20 +28,20 @@ from training_data import (
 
 TARGETS = ["Temperature", "Humidity", "CO2"]
 
-# Second-edition winning recurrent configurations (both 9-split stable choices)
+# Second-edition winning recurrent configurations
 # Order: recurrent_units / dense_units / dropout / learning_rate
 SECOND_EDITION_HYPERPARAMETERS = {
     "gru": {
-        "recurrent_units": 64,
-        "dense_units": 32,
-        "dropout": 0.0,
-        "learning_rate": 0.0005,
+      "recurrent_units": 64,
+      "dense_units": 32,
+      "dropout": 0.0,
+      "learning_rate": 0.0005,
     },
     "lstm": {
-        "recurrent_units": 64,
-        "dense_units": 32,
-        "dropout": 0.0,
-        "learning_rate": 0.0005,
+      "recurrent_units": 96,
+      "dense_units": 16,
+      "dropout": 0.1,
+      "learning_rate": 0.001,
     },
 }
 
