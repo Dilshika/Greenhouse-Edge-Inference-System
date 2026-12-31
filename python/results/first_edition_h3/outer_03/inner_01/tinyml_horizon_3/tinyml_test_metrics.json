@@ -2,7 +2,7 @@
   "model_name": "tinyml_mlp",
   "edition": "first_edition",
   "lookback": 12,
-  "horizon": 3,
+  "horizon": 1,
   "interval_minutes": 5.0,
   "hyperparameters": {
     "hidden_units_1": 32,
@@ -15,32 +15,32 @@
     "random_seed": 42
   },
   "window_counts": {
-    "train": 28301,
-    "validation": 28920,
-    "test": 49460
+    "train": 28341,
+    "validation": 28930,
+    "test": 49480
   },
   "window_audit": {
     "train": {
-      "candidate_windows": 28925,
+      "candidate_windows": 28935,
       "rejected_time_gaps": 0,
-      "rejected_missing_measurements": 624,
-      "accepted_windows": 28301
+      "rejected_missing_measurements": 594,
+      "accepted_windows": 28341
     },
     "validation": {
-      "candidate_windows": 28920,
+      "candidate_windows": 28930,
       "rejected_time_gaps": 0,
       "rejected_missing_measurements": 0,
-      "accepted_windows": 28920
+      "accepted_windows": 28930
     },
     "test": {
-      "candidate_windows": 49630,
+      "candidate_windows": 49640,
       "rejected_time_gaps": 0,
-      "rejected_missing_measurements": 170,
-      "accepted_windows": 49460
+      "rejected_missing_measurements": 160,
+      "accepted_windows": 49480
     }
   },
-  "epochs_completed": 100,
-  "best_validation_loss": 0.16993415355682373,
+  "epochs_completed": 99,
+  "best_validation_loss": 0.07166063040494919,
   "tflite_conversion": {
     "quantisation": "dynamic_range",
     "calibration_samples_used": 0,
@@ -48,31 +48,31 @@
   },
   "floating_point_test_metrics": {
     "Temperature": {
-      "mae": 0.36900651454925537,
-      "rmse": 0.5213614615413679,
-      "r2": 0.9584512710571289,
-      "persistence_mae": 0.29720786213874817,
-      "persistence_rmse": 0.4816645341741265,
-      "improvement_over_persistence_mae": -0.0717986524105072,
-      "improvement_over_persistence_rmse": -0.03969692736724134
+      "mae": 0.181143119931221,
+      "rmse": 0.2572537349174002,
+      "r2": 0.9898864030838013,
+      "persistence_mae": 0.1572776883840561,
+      "persistence_rmse": 0.23987563415232807,
+      "improvement_over_persistence_mae": -0.023865431547164917,
+      "improvement_over_persistence_rmse": -0.017378100765072152
     },
     "Humidity": {
-      "mae": 1.4462400674819946,
-      "rmse": 2.034727084255666,
-      "r2": 0.9010751247406006,
-      "persistence_mae": 1.1075676679611206,
-      "persistence_rmse": 1.733518440498391,
-      "improvement_over_persistence_mae": -0.338672399520874,
-      "improvement_over_persistence_rmse": -0.3012086437572752
+      "mae": 0.9221248030662537,
+      "rmse": 1.3080821845077995,
+      "r2": 0.9591264128684998,
+      "persistence_mae": 0.6812812685966492,
+      "persistence_rmse": 1.1158527323484995,
+      "improvement_over_persistence_mae": -0.2408435344696045,
+      "improvement_over_persistence_rmse": -0.19222945215929998
     },
     "CO2": {
-      "mae": 57.01457595825195,
-      "rmse": 82.32670601595511,
-      "r2": 0.7745653390884399,
-      "persistence_mae": 52.084957122802734,
-      "persistence_rmse": 75.98465935326189,
-      "improvement_over_persistence_mae": -4.929618835449219,
-      "improvement_over_persistence_rmse": -6.342046662693221
+      "mae": 37.42704391479492,
+      "rmse": 54.46524031291655,
+      "r2": 0.9013042449951172,
+      "persistence_mae": 33.2512321472168,
+      "persistence_rmse": 48.129781113964405,
+      "improvement_over_persistence_mae": -4.175811767578125,
+      "improvement_over_persistence_rmse": -6.335459198952144
     }
   }
 }
