@@ -5,10 +5,10 @@
   "horizon": 1,
   "interval_minutes": 5.0,
   "hyperparameters": {
-    "recurrent_units": 128,
+    "recurrent_units": 64,
     "dense_units": 32,
-    "dropout": 0.1,
-    "learning_rate": 0.0001,
+    "dropout": 0.0,
+    "learning_rate": 0.0005,
     "batch_size": 64,
     "max_epochs": 100,
     "patience": 10,
@@ -39,35 +39,35 @@
       "accepted_windows": 49480
     }
   },
-  "epochs_completed": 45,
-  "best_validation_loss": 0.0724228173494339,
+  "epochs_completed": 28,
+  "best_validation_loss": 0.07439780235290527,
   "test_metrics": {
     "Temperature": {
-      "mae": 0.16918714344501495,
-      "rmse": 0.24664275677460226,
-      "r2": 0.9910373687744141,
+      "mae": 0.19645504653453827,
+      "rmse": 0.27655124264236014,
+      "r2": 0.9887319803237915,
       "persistence_mae": 0.15948262810707092,
       "persistence_rmse": 0.24478802864266183,
-      "improvement_over_persistence_mae": -0.00970451533794403,
-      "improvement_over_persistence_rmse": -0.0018547281319404307
+      "improvement_over_persistence_mae": -0.036972418427467346,
+      "improvement_over_persistence_rmse": -0.03176321399969831
     },
     "Humidity": {
-      "mae": 0.8414021730422974,
-      "rmse": 1.2572822637872711,
-      "r2": 0.9828858971595764,
+      "mae": 0.8695623278617859,
+      "rmse": 1.2718090574523595,
+      "r2": 0.9824880957603455,
       "persistence_mae": 0.7312711477279663,
       "persistence_rmse": 1.1672618346947112,
-      "improvement_over_persistence_mae": -0.11013102531433105,
-      "improvement_over_persistence_rmse": -0.09002042909255992
+      "improvement_over_persistence_mae": -0.13829118013381958,
+      "improvement_over_persistence_rmse": -0.10454722275764827
     },
     "CO2": {
-      "mae": 31.01658821105957,
-      "rmse": 44.98065312190828,
-      "r2": 0.9358876943588257,
+      "mae": 32.38896179199219,
+      "rmse": 46.958430960598015,
+      "r2": 0.9301257729530334,
       "persistence_mae": 33.10539627075195,
       "persistence_rmse": 47.44179719502361,
-      "improvement_over_persistence_mae": 2.088808059692383,
-      "improvement_over_persistence_rmse": 2.461144073115328
+      "improvement_over_persistence_mae": 0.7164344787597656,
+      "improvement_over_persistence_rmse": 0.48336623442559556
     }
   }
 }
