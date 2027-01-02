@@ -1,0 +1,3 @@
+-r requirements.txt
+# Install using your existing training-compatible TensorFlow environment.
+tensorflow
