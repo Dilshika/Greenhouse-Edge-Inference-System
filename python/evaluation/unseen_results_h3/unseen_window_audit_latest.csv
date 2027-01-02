@@ -1,0 +1,13 @@
+Dataset,Outer_Split,Test_Type,Compartment,Lookback,Horizon,Interval_Minutes,candidate_windows,rejected_time_gaps,rejected_missing_measurements,accepted_windows
+first_edition,outer_01,unseen,aicu,12,3,5,9926,0,34,9892
+first_edition,outer_02,unseen,coperators,12,3,5,9926,0,34,9892
+first_edition,outer_03,unseen,deep_greens,12,3,5,9926,0,34,9892
+first_edition,outer_04,unseen,growers,12,3,5,9926,0,34,9892
+first_edition,outer_05,unseen,igrow,12,3,5,9926,0,34,9892
+first_edition,outer_06,unseen,sonoma,12,3,5,9926,0,34,9892
+second_edition,outer_01,unseen,aicu,12,3,5,14329,0,1,14328
+second_edition,outer_02,unseen,auromatoes,12,3,5,14329,0,1,14328
+second_edition,outer_03,unseen,automators,12,3,5,14329,0,1,14328
+second_edition,outer_04,unseen,digilog,12,3,5,14329,0,1,14328
+second_edition,outer_05,unseen,iucaas,12,3,5,14329,0,1,14328
+second_edition,outer_06,unseen,reference,12,3,5,14329,0,1,14328

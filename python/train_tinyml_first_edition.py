@@ -28,9 +28,9 @@ from training_data import (
 
 TARGETS = ["Temperature", "Humidity", "CO2"]
 
-# First-edition winning TinyML configuration (5-split stable choice: 64 / 0 / 0 / 0.0005)
+# First-edition winning TinyML configuration (5-split stable choice: 32 / 0 / 0 / 0.0005)
 FIRST_EDITION_TINYML_HYPERPARAMETERS = {
-    "hidden_units_1": 64,
+    "hidden_units_1": 32,
     "hidden_units_2": 0,
     "dropout": 0.0,
     "learning_rate": 0.0005,
@@ -41,7 +41,7 @@ def build_tinyml_model(
     lookback,
     n_features,
     n_targets,
-    hidden_units_1=64,
+    hidden_units_1=32,
     hidden_units_2=0,
     dropout=0.0,
     learning_rate=0.0005,

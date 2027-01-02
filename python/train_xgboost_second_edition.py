@@ -21,21 +21,24 @@ from training_data import (
 
 TARGETS = ["Temperature", "Humidity", "CO2"]
 
-# Second-edition winning XGBoost configuration (recurs in 9 of 18 splits)
+# Second-edition winning XGBoost configuration (recurs in 4 splits)
 # Order: n_estimators / max_depth / learning_rate / subsample / colsample_bytree
 #        / min_child_weight / gamma / reg_alpha / reg_lambda
 SECOND_EDITION_XGB_HYPERPARAMETERS = {
-    "n_estimators": 100,
-    "max_depth": 3,
-    "learning_rate": 0.106,
-    "subsample": 0.813,
-    "colsample_bytree": 0.778,
-    "min_child_weight": 4,
-    "gamma": 0.084,
-    "reg_alpha": 9.64,
-    "reg_lambda": 2.00,
-    "random_state": 42,
-}
+      "n_estimators": 300,
+      "max_depth": 5,
+      "learning_rate": 0.1258821719536832,
+      "subsample": 0.8487728465948937,
+      "colsample_bytree": 0.8133408103548991,
+      "min_child_weight": 4,
+      "gamma": 0.05902792289243627,
+      "reg_alpha": 9.830430183493975,
+      "reg_lambda": 1.648303694275525,
+      "n_jobs": -1,
+      "objective": "reg:squarederror",
+      "random_state": 42
+    }
+
 
 
 def flatten_history(X):
@@ -50,19 +53,21 @@ def flatten_history(X):
 
 
 def make_model(
-    n_estimators=100,
-    max_depth=3,
-    learning_rate=0.106,
-    subsample=0.813,
-    colsample_bytree=0.778,
-    min_child_weight=4,
-    gamma=0.084,
-    reg_alpha=9.64,
-    reg_lambda=2.00,
+    n_estimators=300,
+    max_depth=6,
+    learning_rate=0.168,
+    subsample=0.915,
+    colsample_bytree=0.982,
+    min_child_weight=3,
+    gamma=0.052,
+    reg_alpha=3.09,
+    reg_lambda=5.28,
     random_state=42,
+    n_jobs=-1,
+    objective="reg:squarederror",
 ):
     return xgb.XGBRegressor(
-        objective="reg:squarederror",
+        objective=objective,
         tree_method="hist",
         n_estimators=n_estimators,
         max_depth=max_depth,
@@ -74,7 +79,7 @@ def make_model(
         reg_alpha=reg_alpha,
         reg_lambda=reg_lambda,
         random_state=random_state,
-        n_jobs=-1,
+        n_jobs=n_jobs,
         early_stopping_rounds=50,
         eval_metric="rmse",
     )

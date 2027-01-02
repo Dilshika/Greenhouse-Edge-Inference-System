@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
 ROOT = Path(__file__).resolve().parent
-OUTPUT = ROOT / 'graphs'
+OUTPUT = ROOT / 'graphs'/'updated'
 OUTPUT.mkdir(exist_ok=True)
 HORIZON = 3
 KEYS = ['Dataset', 'Model', 'Target']
