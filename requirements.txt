@@ -1,0 +1,5 @@
+paho-mqtt>=2.0,<3
+fastapi>=0.110,<1
+uvicorn[standard]>=0.29,<1
+numpy>=1.26
+joblib>=1.3
