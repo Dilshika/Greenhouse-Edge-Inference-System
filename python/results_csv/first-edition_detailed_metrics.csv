@@ -1,0 +1,1 @@
+Dataset,Outer Split,Inner Split,Model,Target,MAE,RMSE,R2,Persistence MAE,Persistence RMSE,Improvement MAE,Improvement RMSE,Lookback,Horizon,Interval Minutes,Epochs Completed,Best Validation Loss,Train Windows,Validation Windows,Test Windows

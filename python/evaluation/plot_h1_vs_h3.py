@@ -5,7 +5,7 @@ from matplotlib.ticker import PercentFormatter
 
 ROOT = Path(__file__).resolve().parent
 
-OUTPUT = ROOT / 'graphs' / 'unseen_h1_vs_h3'
+OUTPUT = ROOT / 'graphs' / 'updated'/'unseen_h1_vs_h3'
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
 KEYS = ['Dataset', 'Model', 'Target']

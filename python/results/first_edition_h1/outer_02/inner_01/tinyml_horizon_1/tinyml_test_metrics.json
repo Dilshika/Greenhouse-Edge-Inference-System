@@ -5,7 +5,7 @@
   "horizon": 1,
   "interval_minutes": 5.0,
   "hyperparameters": {
-    "hidden_units_1": 64,
+    "hidden_units_1": 32,
     "hidden_units_2": 0,
     "dropout": 0.0,
     "learning_rate": 0.0005,
@@ -39,40 +39,40 @@
       "accepted_windows": 49480
     }
   },
-  "epochs_completed": 32,
-  "best_validation_loss": 0.06905883550643921,
+  "epochs_completed": 80,
+  "best_validation_loss": 0.06862150132656097,
   "tflite_conversion": {
     "quantisation": "dynamic_range",
     "calibration_samples_used": 0,
-    "model_size_bytes": 6800
+    "model_size_bytes": 4752
   },
   "floating_point_test_metrics": {
     "Temperature": {
-      "mae": 0.18761028349399567,
-      "rmse": 0.2643362928241266,
-      "r2": 0.989891767501831,
+      "mae": 0.1871575564146042,
+      "rmse": 0.26754000315624066,
+      "r2": 0.9896453022956848,
       "persistence_mae": 0.15384599566459656,
       "persistence_rmse": 0.23698541175382606,
-      "improvement_over_persistence_mae": -0.03376428782939911,
-      "improvement_over_persistence_rmse": -0.02735088107030051
+      "improvement_over_persistence_mae": -0.03331156075000763,
+      "improvement_over_persistence_rmse": -0.030554591402414594
     },
     "Humidity": {
-      "mae": 0.827241837978363,
-      "rmse": 1.201335467851784,
-      "r2": 0.9839838743209839,
+      "mae": 0.8714544773101807,
+      "rmse": 1.2685230653505497,
+      "r2": 0.9821423292160034,
       "persistence_mae": 0.6270512342453003,
       "persistence_rmse": 1.0121409003097213,
-      "improvement_over_persistence_mae": -0.20019060373306274,
-      "improvement_over_persistence_rmse": -0.18919456754206276
+      "improvement_over_persistence_mae": -0.24440324306488037,
+      "improvement_over_persistence_rmse": -0.25638216504082845
     },
     "CO2": {
-      "mae": 32.32840347290039,
-      "rmse": 48.457236402477854,
-      "r2": 0.9153720140457153,
+      "mae": 32.521568298339844,
+      "rmse": 47.89964484797878,
+      "r2": 0.9173084497451782,
       "persistence_mae": 31.380395889282227,
       "persistence_rmse": 46.50762811256074,
-      "improvement_over_persistence_mae": -0.9480075836181641,
-      "improvement_over_persistence_rmse": -1.9496082899171157
+      "improvement_over_persistence_mae": -1.1411724090576172,
+      "improvement_over_persistence_rmse": -1.3920167354180393
     }
   }
 }
